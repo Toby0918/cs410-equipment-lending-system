@@ -13,15 +13,17 @@ CS410 Fall 2026 — Project 5: University Equipment Lending System.
 | `tests/` | Automated test source files. |
 | `docs/` | Requirements, architecture diagrams, design notes, and team documentation. |
 
-The layout follows the CS410 Week 6.2 Sprint 0 slides, pages 6–8. Each directory contains a `.gitkeep` placeholder so Git preserves the initial empty structure. Remove a placeholder when that directory contains project files.
+The layout follows the CS410 Week 6.2 Sprint 0 slides, pages 6–8. Empty directories were initially tracked using `.gitkeep` placeholders. Remove a placeholder when its directory contains project files.
 
 ## Sprint 0 status
 
-The repository now contains a minimal C++ application, a CMake configuration, and one automated startup test registered with CTest.
+The project contains a minimal C++17 application, a CMake build configuration, and two automated tests registered with CTest.
 
-The application prints `University Equipment Lending System` and exits successfully. The `app_starts` test checks that the application runs and returns exit code 0. It does not check the printed text or any equipment-lending business rules.
+The application prints `University Equipment Lending System` and exits successfully. The `app_starts` test checks startup and exit status; it does not verify the printed text.
 
-Business features, business-rule tests, and team coding conventions still need further work. Each team member must independently complete the Sprint 0 self-check.
+GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is enabled. Internet access is required to download the dependency when it is not already cached. The `GoogleTestSetup.ComparesValues` test uses a basic equality assertion to verify the GoogleTest setup.
+
+These tests do not validate equipment-lending business rules. Business features, business-rule tests, and team coding conventions still need further work. Each team member must independently complete the Sprint 0 self-check.
 
 ## Build, run, and test on Windows
 
@@ -43,7 +45,7 @@ The application should print:
 University Equipment Lending System
 ```
 
-CTest should report one passing test. Build files are stored in the temporary directory, outside the source repository.
+CTest should report two passing tests: app_starts and GoogleTestSetup.ComparesValues. Build files are stored in the temporary directory, outside the source repository.
 
 ## Contribution workflow
 
