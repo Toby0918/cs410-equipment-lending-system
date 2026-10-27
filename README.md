@@ -1,35 +1,55 @@
 # cs410-equipment-lending-system
 CS410 Fall 2026 — Project 5: University Equipment Lending System.
+CS410 2026 年秋季课程项目 5：大学设备借用系统。
 
-1. Project goal statement:
-  The University Equipment Lending System will help track equipment by adding new equipment, keeping track of who borrowed it, when it is due, and its availability, so that equipment can be returned to the university when appropriate.
+## Project goal / 项目目标
 
-## Repository structure
+The University Equipment Lending System will help track equipment by adding new equipment, keeping track of who borrowed it, when it is due, and its availability, so that equipment can be returned to the university when appropriate.
+大学设备借用系统旨在登记设备，跟踪借用者、到期时间和可用状态，帮助设备按要求归还学校。
 
-| Path | Purpose |
+## Repository structure / 仓库结构
+
+| Path / 路径 | Purpose / 用途 |
 | --- | --- |
-| `include/` | C++ headers and public interfaces. |
-| `src/` | C++ implementations and the application entry point. |
-| `tests/` | Automated test source files. |
-| `docs/` | Requirements, architecture diagrams, design notes, and team documentation. |
+| `include/` | C++ headers and public interfaces. / C++ 头文件与公开接口。 |
+| `src/` | C++ implementations and the application entry point. / C++ 实现与主程序入口。 |
+| `tests/` | Automated test source files. / 自动化测试源文件。 |
+| `docs/` | Requirements, architecture diagrams, design notes, and team documentation. / 需求、架构图、设计说明与团队文档。 |
 
 The layout follows the CS410 Week 6.2 Sprint 0 slides, pages 6–8. Empty directories were initially tracked using `.gitkeep` placeholders. Remove a placeholder when its directory contains project files.
+目录结构参考 CS410 Week 6.2 Sprint 0 课件第 6–8 页。空目录最初通过 `.gitkeep` 占位文件纳入版本管理；目录中加入实际项目文件后，可删除相应占位文件。
 
-## Sprint 0 status
+## Sprint 0 status / 当前准备状态
 
-The project contains a minimal C++17 application, a CMake build configuration, and two automated tests registered with CTest.
+The project contains a minimal C++17 application, a standalone search-input validator, a CMake build configuration, and four tests registered with CTest.
+项目目前包含最小 C++17 主程序、独立搜索输入校验函数、CMake 构建配置，以及四个已注册到 CTest 的测试。
 
 The application prints `University Equipment Lending System` and exits successfully. The `app_starts` test checks startup and exit status; it does not verify the printed text.
+主程序打印 `University Equipment Lending System` 后正常退出。`app_starts` 检查启动和退出状态，不检查输出文字。
 
-GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is enabled. Internet access is required to download the dependency when it is not already cached. The `GoogleTestSetup.ComparesValues` test uses a basic equality assertion to verify the GoogleTest setup.
+GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is enabled. Internet access is required to download the dependency when it is not already cached.
+开启 `BUILD_TESTING` 时，CMake 通过 FetchContent 获取 GoogleTest 1.18.0；本机尚无依赖缓存时，下载需要联网。
 
-These tests do not validate equipment-lending business rules. Business features, business-rule tests, and team coding conventions still need further work. Each team member must independently complete the Sprint 0 self-check.
+The validator currently returns false for an empty string and true for any nonempty string. Whitespace-only input currently passes validation; its required treatment remains an open question in Issue #1. The validator is not yet connected to an interactive search flow.
+校验函数目前对空字符串返回 false，对非空字符串返回 true。只包含空格的字符串目前会通过校验，其业务处理规则仍是 Issue #1 中的开放问题。该函数尚未接入交互式搜索流程。
 
-## Build, run, and test on Windows
+| Test / 测试 | Purpose / 验证目的 |
+| --- | --- |
+| `app_starts` | Check application startup and exit status. / 检查主程序启动与退出状态。 |
+| `GoogleTestSetup.ComparesValues` | Exercise GoogleTest wiring with an arithmetic assertion. / 通过算术断言验证 GoogleTest 接入。 |
+| `SearchValidation.RejectsEmptyKeyword` | Check that the validator rejects an empty keyword. / 检查校验函数拒绝空关键词。 |
+| `SearchValidation.AcceptsNormalKeyword` | Check that the validator accepts a normal keyword. / 检查校验函数接受正常关键词。 |
+
+The search-validation test covers one project input rule. Complete equipment-lending workflows, additional business-rule tests, and team coding conventions still need further work. Each team member must independently complete the Sprint 0 self-check.
+搜索校验测试覆盖了一条项目输入规则。完整设备借用流程、其他业务规则测试和团队代码规范仍需继续完成；每位成员也需要独立完成 Sprint 0 自检。
+
+## Build, run, and test on Windows / Windows 下的构建、运行与测试
 
 Required tools are CMake 3.20 or newer, a compiler supporting C++17, and Ninja. The commands below assume that `cmake`, `ctest`, `ninja`, and the compiler are available in the current terminal's PATH. When using tools bundled with an IDE, configure the terminal environment or use their full executable paths.
+所需工具为 CMake 3.20 或更新版本、支持 C++17 的编译器，以及 Ninja。以下命令假定当前终端的 PATH 中能够找到 `cmake`、`ctest`、`ninja` 和编译器。使用 IDE 自带工具时，需要配置终端环境或使用工具的完整路径。
 
 Run these commands in PowerShell from the repository root:
+在仓库根目录的 PowerShell 中执行以下命令：
 
 ```powershell
 $cs410BuildDir = Join-Path $env:TEMP "cs410-equipment-lending-sprint0-build"
@@ -40,13 +60,16 @@ ctest --test-dir "$cs410BuildDir" --output-on-failure --no-tests=error
 ```
 
 The application should print:
+主程序应输出：
 
 ```text
 University Equipment Lending System
 ```
 
-CTest should report two passing tests: app_starts and GoogleTestSetup.ComparesValues. Build files are stored in the temporary directory, outside the source repository.
+CTest should report four passing tests. Build files are stored in the temporary directory, outside the source repository. Run tests only after configuration and compilation succeed, so an old executable is not mistaken for the current build.
+CTest 应报告四个测试通过。构建文件位于源代码仓库之外的系统临时目录中。配置和编译成功后再运行测试，避免把旧可执行文件的结果误认为当前构建结果。
 
-## Contribution workflow
+## Contribution workflow / 协作流程
 
 Start an issue-specific branch from the latest `main`, commit and push the changes, and open a pull request for teammate review before merging. Link the relevant issue and describe validation in the PR. Keep merged branches as instructed in the Sprint 0 class session.
+从最新的 `main` 创建对应任务的分支，提交并推送修改，然后创建 Pull Request，经队友评审后再合并。在 PR 中关联任务并说明验证结果，按照 Sprint 0 课堂要求保留已合并的分支。

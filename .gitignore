@@ -1,3 +1,4 @@
+# CMake 与本机构建目录。
 # CMake and local build directories
 /build/
 /build-*/
@@ -13,6 +14,7 @@
 **/.ninja_deps
 **/.ninja_log
 
+# C/C++ 编译及链接生成的产物。
 # Compiled C/C++ artifacts
 *.o
 *.obj
@@ -31,6 +33,7 @@
 *.gch
 *.dSYM/
 
+# 测试覆盖率与性能分析输出。
 # Test coverage and profiling output
 *.gcda
 *.gcno
@@ -39,6 +42,7 @@
 *.profdata
 /coverage/
 
+# 本机 IDE 配置。
 # Local IDE settings
 .idea/
 .vs/
@@ -48,18 +52,21 @@
 *.VC.db
 *.VC.VC.opendb
 
+# 文档工具产生的 Python 缓存与虚拟环境。
 # Python caches from document utilities
 __pycache__/
 *.py[cod]
 .venv/
 venv/
 
+# 本机凭据与环境配置；下方规则保留可共享的示例文件。
 # Local credentials and environment overrides
 .env
 .env.*
 !.env.example
 !.env.sample
 
+# 操作系统与编辑器的临时文件。
 # OS and editor temporary files
 .DS_Store
 Thumbs.db
@@ -69,8 +76,10 @@ Desktop.ini
 *~
 ~$*
 
+# 保留源代码、测试、CMakeLists.txt、项目文档和 PDF 成品。
 # Keep source, tests, CMakeLists.txt, project documents and PDF deliverables.
 
+# 保留团队仓库原有的其他忽略规则。
 # Preserve additional exclusions from the existing team repository
 *.d
 *.slo
