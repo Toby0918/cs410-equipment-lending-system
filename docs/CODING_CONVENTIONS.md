@@ -3,7 +3,7 @@
 Proposed for team agreement (closes #30). Based on the style already used in src/main.cpp.
 
 ## Language and build
-- C++17 (proposed; CMakeLists.txt does not set a standard yet, so we should add `set(CMAKE_CXX_STANDARD 17)`).
+- C++17, set in CMakeLists.txt via `target_compile_features(... cxx_std_17)`.
 - Built with CMake (see README for exact commands).
 - Code should compile without warnings.
 
@@ -31,7 +31,18 @@ Proposed for team agreement (closes #30). Based on the style already used in src
 - Failed operations throw std::runtime_error with a clear message
   (matches the Loan proposal in our Milestone 2 design).
 
+## Comments
+- Explain why, not what; don't restate obvious code.
+- Write comments in English; a translation alongside is fine.
+- Public classes and functions in include/ get a one-line comment on their purpose.
+- No commented-out code in merged PRs.
+
+## Commit messages
+- Format: `type: short summary` in lowercase, imperative mood, no period.
+- Types: feat, fix, test, docs, build, refactor, chore.
+- Examples: `feat: validate search input`, `docs: add coding conventions`.
+- Reference the issue in the PR description (e.g. "Closes #30").
+
 ## Tests
 - Every new public behavior gets at least one test in tests/.
 - Build and run all tests before opening a PR.
-EOF
