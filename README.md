@@ -69,6 +69,17 @@ University Equipment Lending System
 CTest should report four passing tests. Build files are stored in the temporary directory, outside the source repository. Run tests only after configuration and compilation succeed, so an old executable is not mistaken for the current build.
 CTest 应报告四个测试通过。构建文件位于源代码仓库之外的系统临时目录中。配置和编译成功后再运行测试，避免把旧可执行文件的结果误认为当前构建结果。
 
+## Continuous integration / 持续集成
+
+[CMake CI](.github/workflows/ci.yml) runs on pull requests targeting `main` and pushes to `main` or `sprint0/google-test`. After this workflow reaches `main`, it can also be started manually from GitHub Actions.
+[CMake CI](.github/workflows/ci.yml) 会在目标为 `main` 的 Pull Request，以及向 `main` 或 `sprint0/google-test` 推送时运行。工作流合并到 `main` 后，也可以在 GitHub Actions 页面手动启动。
+
+Each run checks out a fresh copy on an Ubuntu runner, configures CMake with `BUILD_TESTING=ON`, builds the application and test executable, and runs all registered CTest tests. GoogleTest is downloaded during configuration. A failed command fails the job; `--no-tests=error` also rejects a run that discovers no tests.
+每次运行都会在 Ubuntu 运行环境中检出代码，开启 `BUILD_TESTING` 配置 CMake，编译主程序和测试程序，再运行所有已注册的 CTest 测试。配置时会下载 GoogleTest。任一步骤失败都会使检查失败；`--no-tests=error` 也会将未发现任何测试视为失败。
+
+Open the PR's **Checks** tab or the repository's **Actions** tab to inspect the configure, build, and test logs. CI verifies the current code and tests; a teammate's approving review is still required before merging into `main`.
+可在 PR 的 **Checks** 或仓库的 **Actions** 页面查看配置、编译和测试日志。CI 验证当前代码和测试；合并到 `main` 前仍需队友正式批准。
+
 ## Contribution workflow / 协作流程
 
 Start an issue-specific branch from the latest `main`, commit and push the changes, and open a pull request for teammate review before merging. Link the relevant issue and describe validation in the PR. Keep merged branches as instructed in the Sprint 0 class session.
