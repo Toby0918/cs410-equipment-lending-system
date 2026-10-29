@@ -84,3 +84,6 @@ Open the PR's **Checks** tab or the repository's **Actions** tab to inspect the 
 
 Start an issue-specific branch from the latest `main`, commit and push the changes, and open a pull request for teammate review before merging. Link the relevant issue and describe validation in the PR. Keep merged branches as instructed in the Sprint 0 class session.
 从最新的 `main` 创建对应任务的分支，提交并推送修改，然后创建 Pull Request，经队友评审后再合并。在 PR 中关联任务并说明验证结果，按照 Sprint 0 课堂要求保留已合并的分支。
+
+## Contributing
+See [Coding Conventions](docs/CODING_CONVENTIONS.md) before opening a PR.
