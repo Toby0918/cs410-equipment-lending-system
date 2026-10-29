@@ -48,3 +48,6 @@ CTest should report one passing test. Build files are stored in the temporary di
 ## Contribution workflow
 
 Start an issue-specific branch from the latest `main`, commit and push the changes, and open a pull request for teammate review before merging. Link the relevant issue and describe validation in the PR. Keep merged branches as instructed in the Sprint 0 class session.
+
+## Contributing
+See [Coding Conventions](docs/CODING_CONVENTIONS.md) before opening a PR.
