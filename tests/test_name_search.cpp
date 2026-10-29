@@ -35,3 +35,10 @@ TEST(NameSearch, RejectsSpacesOnlyKeyword)
 {
     EXPECT_FALSE(matchesEquipmentName("digital camera", " "));
 }
+
+// Ordinary spaces around the keyword should not affect matching.
+// 关键词首尾的普通空格不应影响匹配。
+TEST(NameSearch, TrimsSurroundingSpaces)
+{
+    EXPECT_TRUE(matchesEquipmentName("digital camera", "  CAMERA  "));
+}

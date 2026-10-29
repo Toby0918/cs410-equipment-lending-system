@@ -9,15 +9,24 @@ bool matchesEquipmentName(
     const std::string& keyword
 )
 {
-    // Reject empty keywords and keywords containing only ordinary spaces.
-    // 拒绝空关键词和只包含普通空格的关键词。
-    if (keyword.find_first_not_of(' ') == std::string::npos)
+    // Find the first character that is not an ordinary space.
+    // 找到第一个不是普通空格的字符。
+    const auto firstNonSpace = keyword.find_first_not_of(' ');
+
+    // Reject empty keywords and keywords containing only spaces.
+    // 拒绝空关键词和纯空格关键词。
+    if (firstNonSpace == std::string::npos)
     {
         return false;
     }
 
+    const auto lastNonSpace = keyword.find_last_not_of(' ');
+
     std::string normalizedName = equipmentName;
-    std::string normalizedKeyword = keyword;
+    std::string normalizedKeyword = keyword.substr(
+        firstNonSpace,
+        lastNonSpace - firstNonSpace + 1
+    );
 
     for (char& ch : normalizedName)
     {
