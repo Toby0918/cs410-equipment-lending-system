@@ -19,6 +19,10 @@ The University Equipment Lending System will help track equipment by adding new 
 The layout follows the CS410 Week 6.2 Sprint 0 slides, pages 6–8. Empty directories were initially tracked using `.gitkeep` placeholders. Remove a placeholder when its directory contains project files.
 目录结构参考 CS410 Week 6.2 Sprint 0 课件第 6–8 页。空目录最初通过 `.gitkeep` 占位文件纳入版本管理；目录中加入实际项目文件后，可删除相应占位文件。
 
+## Milestone 2 architecture and design / 里程碑 2 架构与设计
+
+[Submitted design PDF / 提交版 PDF](docs/Project5_Milestone2_Architecture_Design_2026-10-16.pdf) · [Editable Markdown and UML / 可编辑设计文档与 UML](docs/Project5_Milestone2_Architecture_Design_2026-10-16.md)
+
 ## Sprint 0 status / 当前准备状态
 
 The project contains a minimal C++17 application, a standalone search-input validator, a CMake build configuration, and four tests registered with CTest.
