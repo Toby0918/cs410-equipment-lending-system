@@ -7,12 +7,14 @@
 namespace
 {
 
+// Create a fresh sample item in the default Available state.
+// 创建一件初始状态默认为可借的示例设备。
 Equipment sampleItem()
 {
     return Equipment("CAM-001", "digital camera", "Camera", "EOS R50", "SN-100");
 }
 
-} // namespace
+}
 
 TEST(Equipment, ReadsTheFieldsUsedToCreateAnItem)
 {
@@ -27,6 +29,8 @@ TEST(Equipment, ReadsTheFieldsUsedToCreateAnItem)
     EXPECT_TRUE(item.isAvailable());
 }
 
+// Validate both required identity fields with empty or whitespace-only input.
+// 用空字符串和纯空白输入检查两个必填的标识字段。
 TEST(Equipment, RejectsBlankIdentity)
 {
     EXPECT_THROW(
@@ -57,6 +61,8 @@ TEST(Equipment, CheckoutAndGoodReturn)
     item.markCheckedOut();
     EXPECT_EQ(item.getStatus(), EquipmentStatus::OnLoan);
     EXPECT_FALSE(item.isAvailable());
+    // Repeating checkout while the item is on loan is invalid.
+    // 设备处于借出状态时，重复借出应被拒绝。
     EXPECT_THROW(item.markCheckedOut(), std::runtime_error);
 
     item.markReturned(ReturnCondition::Good);
@@ -66,7 +72,10 @@ TEST(Equipment, CheckoutAndGoodReturn)
 
 TEST(Equipment, DamagedReturnsStayOutOfCirculation)
 {
-    const ReturnCondition damagedConditions[] = {
+    // Every non-good return condition keeps the item out of circulation.
+    // 所有状况异常的归还都应让设备暂停出借。
+    const ReturnCondition damagedConditions[] =
+    {
         ReturnCondition::MinorDamage,
         ReturnCondition::MajorDamage,
         ReturnCondition::MissingParts
@@ -104,7 +113,8 @@ TEST(Equipment, LoadedOnLoanItemCanBeReturned)
         "Camera",
         "EOS R50",
         "SN-100",
-        EquipmentStatus::OnLoan);
+        EquipmentStatus::OnLoan
+    );
 
     EXPECT_FALSE(item.isAvailable());
     item.markReturned(ReturnCondition::Good);

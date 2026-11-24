@@ -1,3 +1,5 @@
+# Define the input and expected output for each CLI search scenario.
+# 为每个命令行搜索场景指定输入和预期输出。
 if(SEARCH_CASE STREQUAL "matches")
     set(input "1\n  CaMeRa  \n0\n")
     set(expected
@@ -18,6 +20,8 @@ else()
     message(FATAL_ERROR "Unknown search case: ${SEARCH_CASE}")
 endif()
 
+# Give each scenario its own input file so the cases can run in parallel.
+# 每个场景使用单独的输入文件，便于并行执行。
 set(input_file "${CMAKE_CURRENT_BINARY_DIR}/search_cli_${SEARCH_CASE}.txt")
 file(WRITE "${input_file}" "${input}")
 

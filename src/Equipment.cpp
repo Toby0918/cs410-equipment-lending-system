@@ -5,7 +5,8 @@
 namespace
 {
 
-// Ordinary whitespace only. Unicode spaces are still an open team question.
+// Treat only ordinary spaces, tabs, carriage returns, and line feeds as blank. Unicode whitespace is an open team question.
+// 空白只包括普通空格、制表符、回车符和换行符。是否支持 Unicode 空白字符仍待团队讨论。
 bool isBlank(const std::string& text)
 {
     for (unsigned char character : text)
@@ -19,7 +20,7 @@ bool isBlank(const std::string& text)
     return true;
 }
 
-} // namespace
+}
 
 Equipment::Equipment(
     const std::string& assetTag,
@@ -27,17 +28,17 @@ Equipment::Equipment(
     const std::string& category,
     const std::string& model,
     const std::string& serialNumber,
-    EquipmentStatus status)
-    : assetTag_(assetTag)
-    , name_(name)
-    , category_(category)
-    , model_(model)
-    , serialNumber_(serialNumber)
-    , status_(status)
+    EquipmentStatus status
+)
+    : assetTag_(assetTag),
+      name_(name),
+      category_(category),
+      model_(model),
+      serialNumber_(serialNumber),
+      status_(status)
 {
-    // Week 4 and Week 5 substitute a safe default for an invalid number.
-    // An asset tag has no safe substitute, and the team convention reports
-    // the failure with std::runtime_error.
+    // Weeks 4 and 5 use a safe default for invalid numbers. An asset tag has no safe default, so report invalid input with std::runtime_error.
+    // 第 4 周和第 5 周的练习会为无效数字使用安全默认值。资产编号没有安全默认值，因此用 std::runtime_error 报告无效输入。
     if (isBlank(assetTag_))
     {
         throw std::runtime_error("asset tag is required");
