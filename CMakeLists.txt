@@ -16,6 +16,17 @@ add_executable(
 target_compile_features(equipment_lending PRIVATE cxx_std_17)
 set_target_properties(equipment_lending PROPERTIES CXX_EXTENSIONS OFF)
 
+# 2.1 Domain library: every .cpp in src/ except main.cpp. The app and the tests
+# both link it, so main.cpp and the tests use the same domain code. New .cpp
+# files are found automatically, so feature PRs don't all edit one file list.
+file(GLOB lendingSources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
+list(REMOVE_ITEM lendingSources "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
+add_library(lending_core STATIC ${lendingSources})
+target_include_directories(lending_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
+target_compile_features(lending_core PUBLIC cxx_std_17)
+set_target_properties(lending_core PROPERTIES CXX_EXTENSIONS OFF)
+target_link_libraries(equipment_lending PRIVATE lending_core)
+
 
 # 3. 测试开关：CTest 提供 BUILD_TESTING，默认开启。
 # 3. Testing option: CTest provides BUILD_TESTING, which defaults to ON.
@@ -42,11 +53,11 @@ if(BUILD_TESTING)
 
     # 3.2 测试程序：把测试文件和被测实现一起编译进同一个程序。
     # 3.2 Test executable: compile the tests and the implementation under test together.
+    # Every .cpp in tests/ is a test file; the code under test comes from lending_core.
+    file(GLOB testSources CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/tests/*.cpp")
     add_executable(
         equipment_lending_tests
-        tests/test_setup.cpp
-        tests/test_search_validation.cpp
-        src/search_validation.cpp
+        ${testSources}
     )
 
     # 编译该测试目标时，到 include/ 中查找项目头文件。
@@ -59,7 +70,7 @@ if(BUILD_TESTING)
 
     # gtest_main 提供测试程序的 main() 入口及所需的 GoogleTest 依赖。
     # gtest_main supplies the test program's main() entry point and GoogleTest dependencies.
-    target_link_libraries(equipment_lending_tests PRIVATE GTest::gtest_main)
+    target_link_libraries(equipment_lending_tests PRIVATE lending_core GTest::gtest_main)
 
     # 3.3 注册测试：构建后自动发现 TEST(...)，交给 CTest 执行。
     # 3.3 Register tests: discover TEST(...) cases after the build for execution by CTest.
