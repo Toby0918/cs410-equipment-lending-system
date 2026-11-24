@@ -47,6 +47,8 @@ if(BUILD_TESTING)
         tests/test_setup.cpp
         tests/test_search_validation.cpp
         src/search_validation.cpp
+        tests/test_equipment.cpp
+        src/Equipment.cpp
     )
 
     # 编译该测试目标时，到 include/ 中查找项目头文件。
