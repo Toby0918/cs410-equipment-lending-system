@@ -24,6 +24,9 @@ list(REMOVE_ITEM lendingSources "${CMAKE_CURRENT_SOURCE_DIR}/src/main.cpp")
 add_library(lending_core STATIC ${lendingSources})
 target_include_directories(lending_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_compile_features(lending_core PUBLIC cxx_std_17)
+if(MSVC)
+    target_compile_options(lending_core PUBLIC /utf-8)
+endif()
 set_target_properties(lending_core PROPERTIES CXX_EXTENSIONS OFF)
 target_link_libraries(equipment_lending PRIVATE lending_core)
 
@@ -82,5 +85,12 @@ if(BUILD_TESTING)
     add_test(
         NAME app_starts
         COMMAND equipment_lending
+    )
+
+    add_test(
+        NAME classroom_demo_flow
+        COMMAND ${CMAKE_COMMAND}
+            "-DDEMO_APP=$<TARGET_FILE:equipment_lending>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/demo_flow.cmake"
     )
 endif()
