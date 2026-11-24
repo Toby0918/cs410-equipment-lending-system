@@ -43,10 +43,12 @@ if(BUILD_TESTING)
     # 3.2 测试程序：把测试文件和被测实现一起编译进同一个程序。
     # 3.2 Test executable: compile the tests and the implementation under test together.
     add_executable(
-        equipment_lending_tests
-        tests/test_setup.cpp
-        tests/test_search_validation.cpp
-        src/search_validation.cpp
+            equipment_lending_tests
+            tests/test_setup.cpp
+            tests/test_search_validation.cpp
+            tests/test_name_search.cpp
+            src/search_validation.cpp
+            src/name_search.cpp
     )
 
     # 编译该测试目标时，到 include/ 中查找项目头文件。
