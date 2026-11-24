@@ -83,4 +83,14 @@ if(BUILD_TESTING)
         NAME app_starts
         COMMAND equipment_lending
     )
+
+    foreach(searchCase IN ITEMS matches no_matches empty_input)
+        add_test(
+            NAME app_search_${searchCase}
+            COMMAND ${CMAKE_COMMAND}
+                "-DAPP_EXECUTABLE=$<TARGET_FILE:equipment_lending>"
+                "-DSEARCH_CASE=${searchCase}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/search_cli.cmake"
+        )
+    endforeach()
 endif()
