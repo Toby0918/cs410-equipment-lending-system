@@ -23,29 +23,23 @@ The layout follows the CS410 Week 6.2 Sprint 0 slides, pages 6–8. Empty direct
 
 [Submitted design PDF / 提交版 PDF](docs/Project5_Milestone2_Architecture_Design_2026-10-16.pdf) · [Editable Markdown and UML / 可编辑设计文档与 UML](docs/Project5_Milestone2_Architecture_Design_2026-10-16.md)
 
-## Sprint 0 status / 当前准备状态
+## Milestone 3 search / 里程碑 3 设备名称搜索
 
-The project contains a minimal C++17 application, a standalone search-input validator, a CMake build configuration, and four tests registered with CTest.
-项目目前包含最小 C++17 主程序、独立搜索输入校验函数、CMake 构建配置，以及四个已注册到 CTest 的测试。
+The command-line application searches four sample equipment records from the classroom demo. It matches partial names, ignores English letter case and surrounding ordinary spaces, and displays each match with its asset tag, name, and status. Registration of equipment in the team inventory is tracked in [Issue #2](https://github.com/Toby0918/cs410-equipment-lending-system/issues/2).
 
-The application prints `University Equipment Lending System` and exits successfully. The `app_starts` test checks startup and exit status; it does not verify the printed text.
-主程序打印 `University Equipment Lending System` 后正常退出。`app_starts` 检查启动和退出状态，不检查输出文字。
+命令行程序使用课堂演示的四条样例设备记录。搜索支持部分名称，忽略英文字母大小写和关键词两端的普通空格，并显示每条匹配设备的资产编号、名称和状态。团队库存的设备登记由 [Issue #2](https://github.com/Toby0918/cs410-equipment-lending-system/issues/2) 跟踪。
+
+| CLI input / 命令行输入 | Expected result / 预期结果 |
+| --- | --- |
+| Enter `1`, then type `CaMeRa`. / 输入 `1`，再输入 `CaMeRa)。 | Two camera records and `Matches: 2`. / 显示两条相机记录和 `Matches: 2)。 |
+| Enter `1`, then type `laptop`. / 输入 `1`，再输入 `laptop)。 | `No matching equipment found.` |
+| Enter `1`, then press Enter at the keyword prompt. / 输入 `1`，在关键词提示处直接按回车。 | `Please enter a nonblank keyword.` |
+
+Press Enter after each input. Enter `0` at the menu to exit.
+每项输入后按回车。在主菜单输入 `0` 退出。
 
 GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is enabled. Internet access is required to download the dependency when it is not already cached.
 开启 `BUILD_TESTING` 时，CMake 通过 FetchContent 获取 GoogleTest 1.18.0；本机尚无依赖缓存时，下载需要联网。
-
-The validator currently returns false for an empty string and true for any nonempty string. Whitespace-only input currently passes validation; its required treatment remains an open question in Issue #1. The validator is not yet connected to an interactive search flow.
-校验函数目前对空字符串返回 false，对非空字符串返回 true。只包含空格的字符串目前会通过校验，其业务处理规则仍是 Issue #1 中的开放问题。该函数尚未接入交互式搜索流程。
-
-| Test / 测试 | Purpose / 验证目的 |
-| --- | --- |
-| `app_starts` | Check application startup and exit status. / 检查主程序启动与退出状态。 |
-| `GoogleTestSetup.ComparesValues` | Exercise GoogleTest wiring with an arithmetic assertion. / 通过算术断言验证 GoogleTest 接入。 |
-| `SearchValidation.RejectsEmptyKeyword` | Check that the validator rejects an empty keyword. / 检查校验函数拒绝空关键词。 |
-| `SearchValidation.AcceptsNormalKeyword` | Check that the validator accepts a normal keyword. / 检查校验函数接受正常关键词。 |
-
-The search-validation test covers one project input rule. Complete equipment-lending workflows, additional business-rule tests, and team coding conventions still need further work. Each team member must independently complete the Sprint 0 self-check.
-搜索校验测试覆盖了一条项目输入规则。完整设备借用流程、其他业务规则测试和团队代码规范仍需继续完成；每位成员也需要独立完成 Sprint 0 自检。
 
 ## Build, run, and test on Windows / Windows 下的构建、运行与测试
 
@@ -56,22 +50,18 @@ Run these commands in PowerShell from the repository root:
 在仓库根目录的 PowerShell 中执行以下命令：
 
 ```powershell
-$cs410BuildDir = Join-Path $env:TEMP "cs410-equipment-lending-sprint0-build"
+$cs410BuildDir = Join-Path $env:TEMP "cs410-equipment-lending-m3-build"
 cmake -S . -B "$cs410BuildDir" -G Ninja -DBUILD_TESTING=ON
 cmake --build "$cs410BuildDir"
 & "$cs410BuildDir\equipment_lending.exe"
 ctest --test-dir "$cs410BuildDir" --output-on-failure --no-tests=error
 ```
 
-The application should print:
-主程序应输出：
+The application opens the search menu. Try one of the examples above, then enter `0` to return to PowerShell and run CTest.
+程序会打开搜索菜单。试用上面的示例后，输入 `0` 返回 PowerShell，再运行 CTest。
 
-```text
-University Equipment Lending System
-```
-
-CTest should report four passing tests. Build files are stored in the temporary directory, outside the source repository. Run tests only after configuration and compilation succeed, so an old executable is not mistaken for the current build.
-CTest 应报告四个测试通过。构建文件位于源代码仓库之外的系统临时目录中。配置和编译成功后再运行测试，避免把旧可执行文件的结果误认为当前构建结果。
+The test suite includes the three `app_search_*` cases for matching, no matches, and empty input. The build stays in the system temporary directory.
+测试套件包含三个 `app_search_*` 用例，分别验证有结果、无结果和空输入。构建文件位于系统临时目录。
 
 ## Continuous integration / 持续集成
 
