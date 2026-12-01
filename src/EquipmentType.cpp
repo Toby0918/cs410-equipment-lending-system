@@ -1,0 +1,32 @@
+#include "EquipmentType.h"
+
+#include <stdexcept>
+
+EquipmentType::EquipmentType(const std::string& typeName, int maxLoanDays)
+    : typeName_(typeName), maxLoanDays_(maxLoanDays)
+{
+    if (typeName.empty())
+    {
+        throw std::runtime_error("An equipment type needs a name");
+    }
+
+    if (maxLoanDays < 1)
+    {
+        throw std::runtime_error("The loan period must be at least one day");
+    }
+}
+
+const std::string& EquipmentType::getTypeName() const
+{
+    return typeName_;
+}
+
+int EquipmentType::getMaxLoanDays() const
+{
+    return maxLoanDays_;
+}
+
+Date EquipmentType::calculateDueDate(const Date& startDate) const
+{
+    return startDate.addDays(maxLoanDays_);
+}
