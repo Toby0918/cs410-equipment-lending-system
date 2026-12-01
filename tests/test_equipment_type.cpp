@@ -11,6 +11,13 @@ TEST(EquipmentType, StoresNameAndLoanPeriod)
     EXPECT_EQ(laptop.getMaxLoanDays(), 7);
 }
 
+// Types are open to everyone unless marked faculty-only.
+TEST(EquipmentType, FacultyOnlyIsOffByDefault)
+{
+    EXPECT_FALSE(EquipmentType("Laptop", 7).isFacultyOnly());
+    EXPECT_TRUE(EquipmentType("Projector", 3, true).isFacultyOnly());
+}
+
 TEST(EquipmentType, RejectsEmptyName)
 {
     EXPECT_THROW(EquipmentType("", 7), std::runtime_error);

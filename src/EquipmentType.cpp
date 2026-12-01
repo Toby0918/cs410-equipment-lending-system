@@ -2,8 +2,8 @@
 
 #include <stdexcept>
 
-EquipmentType::EquipmentType(const std::string& typeName, int maxLoanDays)
-    : typeName_(typeName), maxLoanDays_(maxLoanDays)
+EquipmentType::EquipmentType(const std::string& typeName, int maxLoanDays, bool facultyOnly)
+    : typeName_(typeName), maxLoanDays_(maxLoanDays), facultyOnly_(facultyOnly)
 {
     if (typeName.empty())
     {
@@ -24,6 +24,11 @@ const std::string& EquipmentType::getTypeName() const
 int EquipmentType::getMaxLoanDays() const
 {
     return maxLoanDays_;
+}
+
+bool EquipmentType::isFacultyOnly() const
+{
+    return facultyOnly_;
 }
 
 Date EquipmentType::calculateDueDate(const Date& startDate) const
