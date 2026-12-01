@@ -41,6 +41,12 @@ Press Enter after each input. Enter `0` at the menu to exit.
 GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is enabled. Internet access is required to download the dependency when it is not already cached.
 开启 `BUILD_TESTING` 时，CMake 通过 FetchContent 获取 GoogleTest 1.18.0；本机尚无依赖缓存时，下载需要联网。
 
+## Loan and return models / 借用与归还模型
+
+The `lending_core` library includes `Date`, `Loan`, and `ReturnRecord` for calendar dates, loan dates, and return condition records. CLI checkout and return integration is tracked in [Issue #14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) and [Issue #15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15).
+
+`lending_core` 库包含 `Date`、`Loan` 和 `ReturnRecord`，用于存储日历日期、借用日期及归还状况。命令行的借出与归还集成由 [Issue #14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) 和 [Issue #15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15) 跟踪。
+
 ## Build, run, and test on Windows / Windows 下的构建、运行与测试
 
 Required tools are CMake 3.20 or newer, a compiler supporting C++17, and Ninja. The commands below assume that `cmake`, `ctest`, `ninja`, and the compiler are available in the current terminal's PATH. When using tools bundled with an IDE, configure the terminal environment or use their full executable paths.

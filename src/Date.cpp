@@ -1,5 +1,6 @@
 #include "Date.h"
 
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <tuple>
@@ -71,6 +72,11 @@ Date Date::addDays(int days) const
             ++month;
             if (month > 12)
             {
+                if (year == std::numeric_limits<int>::max())
+                {
+                    throw std::overflow_error("Resulting date exceeds the maximum year");
+                }
+
                 month = 1;
                 ++year;
             }

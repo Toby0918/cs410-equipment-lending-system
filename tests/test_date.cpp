@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <limits>
 #include <stdexcept>
 
 #include "Date.h"
@@ -46,4 +47,12 @@ TEST(Date, AddDaysRollsOver)
 TEST(Date, AddDaysRejectsNegativeDays)
 {
     EXPECT_THROW(Date(2026, 11, 2).addDays(-1), std::runtime_error);
+}
+
+TEST(Date, AddDaysRejectsYearOverflow)
+{
+    const int lastYear = std::numeric_limits<int>::max();
+    const Date lastDate(lastYear, 12, 31);
+    EXPECT_EQ(Date(lastYear, 12, 30).addDays(1), lastDate);
+    EXPECT_THROW(lastDate.addDays(1), std::overflow_error);
 }

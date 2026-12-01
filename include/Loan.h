@@ -10,7 +10,7 @@
 class Loan
 {
 public:
-    // Throws std::runtime_error if any ID is empty or the due date is before
+    // Throws std::runtime_error if any ID is blank or the due date is before
     // the checkout date.
     Loan(
         const std::string& loanId,

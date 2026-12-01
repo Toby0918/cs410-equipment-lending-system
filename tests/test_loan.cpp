@@ -83,3 +83,12 @@ TEST(Loan, RejectsReturnBeforeCheckout)
     EXPECT_THROW(loan.closeLoan(ReturnRecord(Date(2026, 11, 1), ReturnCondition::Good)), std::runtime_error);
     EXPECT_FALSE(loan.isClosed());
 }
+
+TEST(Loan, RejectsBlankIds)
+{
+    const Date checkout(2026, 11, 2);
+    const Date due(2026, 11, 9);
+    EXPECT_THROW(Loan(" \t", "CAM-001", "S-1001", checkout, due), std::runtime_error);
+    EXPECT_THROW(Loan("L-0001", " \t\r\n", "S-1001", checkout, due), std::runtime_error);
+    EXPECT_THROW(Loan("L-0001", "CAM-001", " \n", checkout, due), std::runtime_error);
+}

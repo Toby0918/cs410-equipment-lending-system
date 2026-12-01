@@ -15,7 +15,12 @@ Loan::Loan(
       checkoutDate_(checkoutDate),
       dueDate_(dueDate)
 {
-    if (loanId.empty() || assetTag.empty() || borrowerId.empty())
+    const auto isBlank = [](const std::string& id)
+    {
+        return id.find_first_not_of(" \t\r\n") == std::string::npos;
+    };
+
+    if (isBlank(loanId) || isBlank(assetTag) || isBlank(borrowerId))
     {
         throw std::runtime_error("A loan needs a loan ID, asset tag, and borrower ID");
     }
