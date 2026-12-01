@@ -35,4 +35,5 @@ TEST(ReturnRecord, DamagedReturnRejectsBlankDescription)
     EXPECT_THROW(ReturnRecord(today, ReturnCondition::MinorDamage, " "), std::runtime_error);
     EXPECT_THROW(ReturnRecord(today, ReturnCondition::MajorDamage, " \t"), std::runtime_error);
     EXPECT_THROW(ReturnRecord(today, ReturnCondition::MissingParts, "\r\n"), std::runtime_error);
+    EXPECT_THROW(ReturnRecord(today, ReturnCondition::MissingParts, "\v\f"), std::runtime_error);
 }

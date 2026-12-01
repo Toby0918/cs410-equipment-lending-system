@@ -11,7 +11,7 @@ ReturnRecord::ReturnRecord(
 {
     // Maintenance needs to know what is wrong, so damage must be described.
     if (condition != ReturnCondition::Good
-        && damageDescription.find_first_not_of(" \t\r\n") == std::string::npos)
+        && damageDescription.find_first_not_of(" \t\r\n\v\f") == std::string::npos)
     {
         throw std::runtime_error("A damaged return needs a damage description");
     }
