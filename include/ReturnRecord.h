@@ -3,15 +3,7 @@
 #include <string>
 
 #include "Date.h"
-
-// The condition of an item when it is returned.
-enum class ReturnCondition
-{
-    Good,
-    MinorDamage,
-    MajorDamage,
-    MissingParts
-};
+#include "Equipment.h" // for ReturnCondition
 
 // The details of one return: date, condition, and damage notes.
 class ReturnRecord
