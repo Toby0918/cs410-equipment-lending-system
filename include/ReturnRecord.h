@@ -10,7 +10,7 @@ class ReturnRecord
 {
 public:
     // Throws std::runtime_error if the condition is not Good and the damage
-    // description is empty.
+    // description is blank.
     ReturnRecord(
         const Date& returnDate,
         ReturnCondition condition,

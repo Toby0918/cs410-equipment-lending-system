@@ -12,7 +12,8 @@ public:
     int getDay() const;
 
     // Returns the date that is `days` days later.
-    // Throws std::runtime_error if days is negative.
+    // Throws std::runtime_error if days is negative and std::overflow_error
+    // if the resulting year cannot be represented.
     Date addDays(int days) const;
 
     bool operator==(const Date& other) const;
