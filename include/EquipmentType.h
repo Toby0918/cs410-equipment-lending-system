@@ -8,7 +8,7 @@
 class EquipmentType
 {
 public:
-    // Throws std::runtime_error if the name is empty or the loan period is
+    // Throws std::runtime_error if the name is blank or the loan period is
     // less than one day.
     EquipmentType(const std::string& typeName, int maxLoanDays, bool facultyOnly = false);
 

@@ -5,7 +5,8 @@
 EquipmentType::EquipmentType(const std::string& typeName, int maxLoanDays, bool facultyOnly)
     : typeName_(typeName), maxLoanDays_(maxLoanDays), facultyOnly_(facultyOnly)
 {
-    if (typeName.empty())
+    // Same blank check as Loan's IDs.
+    if (typeName.find_first_not_of(" \t\r\n") == std::string::npos)
     {
         throw std::runtime_error("An equipment type needs a name");
     }

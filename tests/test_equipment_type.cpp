@@ -18,9 +18,10 @@ TEST(EquipmentType, FacultyOnlyIsOffByDefault)
     EXPECT_TRUE(EquipmentType("Projector", 3, true).isFacultyOnly());
 }
 
-TEST(EquipmentType, RejectsEmptyName)
+TEST(EquipmentType, RejectsBlankName)
 {
     EXPECT_THROW(EquipmentType("", 7), std::runtime_error);
+    EXPECT_THROW(EquipmentType(" \t", 7), std::runtime_error);
 }
 
 // A loan period has to be at least one day.
