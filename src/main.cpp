@@ -1,3 +1,4 @@
+#include "BorrowerRegistry.h"
 #include "Equipment.h"
 #include "equipment_availability.h"
 #include "name_search.h"
@@ -6,6 +7,7 @@
 #include <cstddef>
 #include <iostream>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -133,6 +135,42 @@ void viewAvailability(const std::vector<Equipment>& inventory)
     std::cout << "Items: " << matches.size() << '\n';
 }
 
+bool readLine(const char* prompt, std::string& input)
+{
+    std::cout << prompt;
+    return static_cast<bool>(std::getline(std::cin, input));
+}
+
+// Use the same registry for each registration during this CLI session.
+void registerBorrower(BorrowerRegistry& registry)
+{
+    std::string borrowerId;
+    std::string name;
+    std::string email;
+    std::string typeChoice;
+    if (!readLine("University ID: ", borrowerId) || !readLine("Name: ", name)
+        || !readLine("Email: ", email) || !readLine("Borrower type (1. Student, 2. Faculty): ", typeChoice))
+    {
+        return;
+    }
+    if (typeChoice != "1" && typeChoice != "2")
+    {
+        std::cout << "Choose 1 for Student or 2 for Faculty.\n";
+        return;
+    }
+
+    const BorrowerType type = typeChoice == "1" ? BorrowerType::Student : BorrowerType::Faculty;
+    try
+    {
+        registry.registerBorrower(Borrower(borrowerId, name, email, type));
+        std::cout << "Registered borrower " << borrowerId << ".\n";
+    }
+    catch (const std::runtime_error& error)
+    {
+        std::cout << error.what() << '\n';
+    }
+}
+
 }
 
 int main()
@@ -146,6 +184,7 @@ int main()
         {"AUD-001", "USB Microphone", "Audio", "Yeti", "DEMO-003"},
         {"ACC-001", "Tripod", "Accessory", "Compact", "DEMO-004"}
     };
+    BorrowerRegistry borrowers;
 
     std::cout << "University Equipment Lending System\n"
               << "Sample inventory\n";
@@ -155,6 +194,7 @@ int main()
     {
         std::cout << "\n1. Search equipment by name\n"
                   << "2. View equipment availability\n"
+                  << "3. Register borrower\n"
                   << "0. Exit\n"
                   << "> ";
 
@@ -170,9 +210,13 @@ int main()
         {
             viewAvailability(inventory);
         }
+        else if (choice == "3")
+        {
+            registerBorrower(borrowers);
+        }
         else
         {
-            std::cout << "Choose 1, 2, or 0.\n";
+            std::cout << "Choose 1, 2, 3, or 0.\n";
         }
     }
 }
