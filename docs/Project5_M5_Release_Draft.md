@@ -1,10 +1,10 @@
 # Project 5 Final Engineering Release Draft
 
-**University Equipment Lending System · CS410 Fall 2026 · Status as of December 2, 2026**
+**University Equipment Lending System · CS410 Fall 2026 · Status as of December 3, 2026**
 
 The current release baseline is commit `9f209bc438f1e31cc54ccc49b47d7d9b40641ba2` on `main`. Its command-line application searches four sample equipment records, and Ubuntu CMake CI passed all 46 registered tests. The team inventory, borrower registry, checkout, and return workflows are pending integration into the CLI. [Baseline commit][commit] · [CI run 46831989470][ci]
 
-Milestone 5 is due **December 8**. The final package includes source, automated tests, build and CI configuration, requirements, updated architecture and design, documentation, install and run instructions, release notes, known issues, and technical debt. The syllabus schedules Group A demos for **December 8** and Group B demos for **December 10**. Project 5's demo group and the Canvas submission entry are pending confirmation. [CS410 syllabus, p. 9][syllabus]
+Milestone 5 is due **December 8**. The final package includes source, automated tests, build and CI configuration, requirements, updated architecture and design, documentation, install and run instructions, release notes, known issues, and technical debt. Fletcher announced final demos on **December 8 or 10**. Each team books one slot and prepares 3–4 slides and a live demo. Everyone should participate, with ten minutes total including questions. The team's slot and the Canvas submission entry are pending confirmation. [CS410 syllabus, p. 9][syllabus] · [Demo announcement][demo-announcement] · [Team schedule][release-checklist]
 
 ## Source, requirements, and architecture
 
@@ -92,7 +92,7 @@ Use the final release candidate and confirm the staff-facing entry points and fi
 
 | Area | Status and remaining work |
 | --- | --- |
-| Inventory and borrower dependencies | The shared inventory and borrower implementations are absent from the baseline. DJ agreed to the `findByAssetTag` and `getType` signatures. A branch containing those APIs had yet to be published when checked. Wolfy's December 1, 6:27 p.m. ET estimate was December 3–4. [Inventory #2][issue2] · [Borrowers #3][issue3] · [Team update][team] |
+| Inventory and borrower dependencies | The shared implementations are absent from the baseline. DJ agreed to the `findByAssetTag` and `getType` signatures and the inventory PR is pending. Wolfy opened PR #45 for borrower registration, lookup and eligibility. The model is under review. The CLI and lending service still need to supply live loan context and report the reason and loan ID when an overdue loan blocks checkout. [Inventory #2][issue2] · [Borrowers #3][issue3] · [Borrower PR #45][borrower-pr] |
 | Checkout and return integration | Inferno owns #14 and #15. PR #41 added and tested standalone model-level return coordination on main. The shared records and staff-facing checkout and return workflows remain pending. [Checkout #14][issue14] · [Return #15][issue15] · [Merged PR #41][return-pr] |
 | Return status and consistency | The `Equipment` model currently maps Good to `Available` and every non-Good condition to `UnderMaintenance`. Issue #15 leaves the production mapping pending and includes a conditional Major Damage to `Damaged` criterion. Confirm the mapping and verify that a failed return leaves loan and equipment state consistent. [Equipment implementation][equipment] · [Return #15][issue15] |
 | Lending policy | The team still needs to confirm type-specific loan periods, calendar rules, cutoff time, time zone, boundary behavior, and how days overdue are calculated. Checkout and overdue reporting need to use the same rules. Borrower limits and exact eligibility validation also remain open. [Borrowers #3][issue3] · [Checkout #14][issue14] · [Availability and overdue #16][issue16] · [Due dates #20][issue20] |
@@ -101,13 +101,18 @@ Use the final release candidate and confirm the staff-facing entry points and fi
 ## Before publishing and submitting
 
 - [ ] Record the release tag and commit, run a fresh build and CTest on that commit, and link the matching CI run. Record the actual test count and which integrated scenarios passed. [CMake CI][workflow]
-- [ ] Update the README, architecture, release notes, and known issues against the release commit. Rehearse the demo on that commit and confirm the team's demo group and Canvas submission entry. [CS410 syllabus, p. 9][syllabus]
+- [ ] Update the README, architecture, release notes, and known issues against the release commit. Rehearse the demo on that commit and confirm the team's booked slot and Canvas submission entry. [CS410 syllabus, p. 9][syllabus] · [Demo announcement][demo-announcement]
+- [ ] Ask everyone in #project-5 to review the candidate commit or tag, release draft, and matching CI and test results. Complete peer review before publishing. [Branch and PR rules][review-rule]
 - [ ] Verify that the package points at the release candidate. Classroom Demo v2 is a prerelease for commit `3d28849d7e02519767a5c83a2ccba740a95dfefd`. Publish the M5 package from the verified final candidate. [Classroom Demo v2 prerelease][demo-v2]
 
 [repo]: https://github.com/Toby0918/cs410-equipment-lending-system
 [commit]: https://github.com/Toby0918/cs410-equipment-lending-system/commit/9f209bc438f1e31cc54ccc49b47d7d9b40641ba2
 [ci]: https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/46831989470
 [syllabus]: https://umassboston.instructure.com/courses/45539/files/5226823?wrap=1
+[demo-announcement]: https://discord.com/channels/1546915666207051836/1546915666840395909/1577913279916023868
+[release-checklist]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/44
+[review-rule]: BRANCH_AND_PR.md#pre-release-review
+[borrower-pr]: https://github.com/Toby0918/cs410-equipment-lending-system/pull/45
 [include]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/9f209bc438f1e31cc54ccc49b47d7d9b40641ba2/include
 [src]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/9f209bc438f1e31cc54ccc49b47d7d9b40641ba2/src
 [tests]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/9f209bc438f1e31cc54ccc49b47d7d9b40641ba2/tests
@@ -131,7 +136,6 @@ Use the final release candidate and confirm the staff-facing entry points and fi
 [issue16]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/16
 [issue20]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/20
 [issue21]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/21
-[team]: https://discord.com/channels/1546915666207051836/1551781938086412308/1577466147618689105
 [demo-v2]: https://github.com/Toby0918/cs410-equipment-lending-system/releases/tag/cs410-demo-2026-11-24-v2
 [return-pr]: https://github.com/Toby0918/cs410-equipment-lending-system/pull/41
 [return-ci]: https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/46775766866
