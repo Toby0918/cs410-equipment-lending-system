@@ -5,11 +5,12 @@
 void BorrowerRegistry::registerBorrower(const Borrower& borrower)
 {
     const std::string& borrowerId = borrower.getBorrowerId();
-    if (borrowers_.count(borrowerId) > 0)
+    const auto [entry, inserted] = borrowers_.try_emplace(borrowerId, borrower);
+    if (!inserted)
     {
         throw std::runtime_error("Borrower ID " + borrowerId + " is already registered.");
     }
-    borrowers_.emplace(borrowerId, borrower);
+    entry->second.setStatus(BorrowerStatus::Active);
 }
 
 Borrower* BorrowerRegistry::findById(const std::string& borrowerId)

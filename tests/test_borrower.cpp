@@ -21,6 +21,7 @@ TEST(BorrowerTest, RejectsMissingRequiredFields)
     EXPECT_THROW(Borrower("", "Ana Lee", "ana@umb.edu", BorrowerType::Student), std::runtime_error);
     EXPECT_THROW(Borrower("U1001", "   ", "ana@umb.edu", BorrowerType::Student), std::runtime_error);
     EXPECT_THROW(Borrower("U1001", "Ana Lee", "\t\n", BorrowerType::Student), std::runtime_error);
+    EXPECT_THROW(Borrower("\v\f", "Ana Lee", "ana@umb.edu", BorrowerType::Student), std::runtime_error);
 }
 
 // Eligibility (#19)
@@ -29,6 +30,7 @@ TEST(BorrowerTest, ActiveBorrowerIsEligible)
     Borrower borrower("U1001", "Ana Lee", "ana@umb.edu", BorrowerType::Student);
     EXPECT_TRUE(borrower.isEligible());
     EXPECT_TRUE(borrower.canCheckOut(0, false));
+    EXPECT_EQ(borrower.checkEligibility(0, false), BorrowerEligibility::Eligible);
 }
 
 TEST(BorrowerTest, SuspendedBorrowerIsNotEligible)
@@ -37,6 +39,7 @@ TEST(BorrowerTest, SuspendedBorrowerIsNotEligible)
     borrower.setStatus(BorrowerStatus::Suspended);
     EXPECT_FALSE(borrower.isEligible());
     EXPECT_FALSE(borrower.canCheckOut(0, false));
+    EXPECT_EQ(borrower.checkEligibility(0, false), BorrowerEligibility::Suspended);
 
     borrower.setStatus(BorrowerStatus::Active);
     EXPECT_TRUE(borrower.canCheckOut(0, false));
@@ -46,6 +49,7 @@ TEST(BorrowerTest, OverdueLoansBlockCheckout)
 {
     Borrower borrower("U1001", "Ana Lee", "ana@umb.edu", BorrowerType::Student);
     EXPECT_FALSE(borrower.canCheckOut(0, true));
+    EXPECT_EQ(borrower.checkEligibility(0, true), BorrowerEligibility::OverdueLoans);
 }
 
 TEST(BorrowerTest, StudentLoanLimit)
@@ -55,6 +59,8 @@ TEST(BorrowerTest, StudentLoanLimit)
     EXPECT_TRUE(student.canBorrowMore(kStudentMaxActiveLoans - 1));
     EXPECT_FALSE(student.canBorrowMore(kStudentMaxActiveLoans));
     EXPECT_FALSE(student.canCheckOut(kStudentMaxActiveLoans, false));
+    EXPECT_EQ(student.checkEligibility(kStudentMaxActiveLoans, false),
+              BorrowerEligibility::LoanLimitReached);
 }
 
 TEST(BorrowerTest, FacultyLoanLimit)

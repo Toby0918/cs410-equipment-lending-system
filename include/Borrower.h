@@ -16,6 +16,15 @@ enum class BorrowerStatus
     Suspended
 };
 
+// Decision for the lending service to turn into staff-facing feedback.
+enum class BorrowerEligibility
+{
+    Eligible,
+    Suspended,
+    OverdueLoans,
+    LoanLimitReached
+};
+
 // Maximum open loans per borrower type. Placeholder values until the team confirms limits.
 constexpr int kStudentMaxActiveLoans = 3;
 constexpr int kFacultyMaxActiveLoans = 5;
@@ -32,6 +41,10 @@ public:
         BorrowerType type,
         BorrowerStatus status = BorrowerStatus::Active
     );
+
+    // Registry entries can be copied, but their IDs must stay tied to the registry key.
+    Borrower(const Borrower&) = default;
+    Borrower& operator=(const Borrower&) = delete;
 
     // Return the university ID.
     const std::string& getBorrowerId() const;
@@ -57,13 +70,16 @@ public:
     // Return the open-loan limit for this borrower's type.
     int getMaxActiveLoans() const;
 
-    // True when the account is not suspended.
+    // Account standing only. Use checkEligibility or canCheckOut for a lending decision.
     bool isEligible() const;
 
     // True when activeLoans is below the limit. Throws std::runtime_error if activeLoans is negative.
     bool canBorrowMore(int activeLoans) const;
 
-    // Full checkout rule: eligible, no unreturned overdue items, and under the loan limit.
+    // Evaluate current loan context and identify the reason to deny checkout.
+    BorrowerEligibility checkEligibility(int activeLoans, bool hasOverdueLoans) const;
+
+    // True when the full eligibility check allows checkout.
     bool canCheckOut(int activeLoans, bool hasOverdueLoans) const;
 
 private:

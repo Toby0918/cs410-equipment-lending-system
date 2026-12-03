@@ -7,7 +7,7 @@ namespace
 // Required fields must contain at least one non-whitespace character.
 bool isBlank(const std::string& value)
 {
-    return value.find_first_not_of(" \t\r\n") == std::string::npos;
+    return value.find_first_not_of(" \t\r\n\v\f") == std::string::npos;
 }
 }
 
@@ -96,7 +96,24 @@ bool Borrower::canBorrowMore(int activeLoans) const
     return activeLoans < getMaxActiveLoans();
 }
 
+BorrowerEligibility Borrower::checkEligibility(int activeLoans, bool hasOverdueLoans) const
+{
+    if (!isEligible())
+    {
+        return BorrowerEligibility::Suspended;
+    }
+    if (hasOverdueLoans)
+    {
+        return BorrowerEligibility::OverdueLoans;
+    }
+    if (!canBorrowMore(activeLoans))
+    {
+        return BorrowerEligibility::LoanLimitReached;
+    }
+    return BorrowerEligibility::Eligible;
+}
+
 bool Borrower::canCheckOut(int activeLoans, bool hasOverdueLoans) const
 {
-    return isEligible() && !hasOverdueLoans && canBorrowMore(activeLoans);
+    return checkEligibility(activeLoans, hasOverdueLoans) == BorrowerEligibility::Eligible;
 }

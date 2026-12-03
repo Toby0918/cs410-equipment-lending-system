@@ -10,7 +10,7 @@
 class BorrowerRegistry
 {
 public:
-    // Add a borrower. Throws std::runtime_error if the ID is already registered.
+    // Register a new active account. Throws std::runtime_error if the ID is already registered.
     void registerBorrower(const Borrower& borrower);
 
     // Return a pointer to the live record, or nullptr if the ID is not registered.

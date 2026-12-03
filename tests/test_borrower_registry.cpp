@@ -2,9 +2,14 @@
 
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 
 #include "Borrower.h"
 #include "BorrowerRegistry.h"
+
+// A live lookup may change account status, but cannot replace the record under its key.
+static_assert(!std::is_copy_assignable_v<Borrower>);
+static_assert(!std::is_move_assignable_v<Borrower>);
 
 // Registration (#3)
 TEST(BorrowerRegistryTest, RegistersNewBorrower)
@@ -13,6 +18,21 @@ TEST(BorrowerRegistryTest, RegistersNewBorrower)
     registry.registerBorrower(Borrower("U1001", "Ana Lee", "ana@umb.edu", BorrowerType::Student));
     EXPECT_EQ(registry.size(), 1u);
     EXPECT_TRUE(registry.contains("U1001"));
+}
+
+TEST(BorrowerRegistryTest, NewRegistrationStartsActive)
+{
+    BorrowerRegistry registry;
+    const Borrower borrower(
+        "U1001", "Ana Lee", "ana@umb.edu", BorrowerType::Student, BorrowerStatus::Suspended
+    );
+    registry.registerBorrower(borrower);
+
+    const BorrowerRegistry& readOnly = registry;
+    const Borrower* registered = readOnly.findById("U1001");
+    ASSERT_NE(registered, nullptr);
+    EXPECT_EQ(registered->getBorrowerId(), "U1001");
+    EXPECT_EQ(registered->getStatus(), BorrowerStatus::Active);
 }
 
 TEST(BorrowerRegistryTest, RejectsDuplicateId)
