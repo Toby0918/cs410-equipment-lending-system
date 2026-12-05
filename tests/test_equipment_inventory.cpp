@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 
 #include <stdexcept>
+#include <type_traits>
 
 #include "Equipment.h"
 #include "EquipmentInventory.h"
@@ -8,6 +9,9 @@
 
 namespace
 {
+
+static_assert(!std::is_copy_assignable_v<Equipment>);
+static_assert(!std::is_move_assignable_v<Equipment>);
 
 class EquipmentInventoryTest : public ::testing::Test
 {
@@ -44,6 +48,15 @@ TEST_F(EquipmentInventoryTest, AddRejectsCategoryNotInCatalog)
     EXPECT_THROW(inventory.add(Equipment("DRN-001", "DJI Mini 4", "Drone", "Mini 4", "SN-3001")),
                  std::runtime_error);
     EXPECT_EQ(inventory.findByAssetTag("DRN-001"), nullptr);
+}
+
+TEST_F(EquipmentInventoryTest, AddRejectsBlankSerialNumber)
+{
+    EXPECT_THROW(inventory.add(Equipment("CAM-002", "Canon EOS R50", "Camera", "EOS R50", "")),
+                 std::runtime_error);
+    EXPECT_THROW(inventory.add(Equipment("CAM-002", "Canon EOS R50", "Camera", "EOS R50", "\v\f")),
+                 std::runtime_error);
+    EXPECT_EQ(inventory.findByAssetTag("CAM-002"), nullptr);
 }
 
 TEST_F(EquipmentInventoryTest, AddRejectsItemThatIsNotAvailable)
