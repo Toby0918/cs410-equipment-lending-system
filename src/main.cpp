@@ -1,8 +1,11 @@
 #include "Equipment.h"
+#include "equipment_availability.h"
 #include "name_search.h"
 
+#include <array>
 #include <cstddef>
 #include <iostream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -70,6 +73,66 @@ void searchByName(const std::vector<Equipment>& inventory)
     }
 }
 
+// List the sample inventory using the staff member's status and type filters.
+// 按管理人员选择的状态和设备类型列出样例库存。
+void viewAvailability(const std::vector<Equipment>& inventory)
+{
+    constexpr std::array kStatuses
+    {
+        EquipmentStatus::Available,
+        EquipmentStatus::OnLoan,
+        EquipmentStatus::UnderMaintenance,
+        EquipmentStatus::Damaged,
+        EquipmentStatus::Retired
+    };
+
+    std::cout << "0. All statuses\n";
+    for (std::size_t i = 0; i < kStatuses.size(); ++i)
+    {
+        std::cout << i + 1 << ". " << statusLabel(kStatuses[i]) << '\n';
+    }
+    std::cout << "Status (blank for all): ";
+
+    std::string choice;
+    if (!std::getline(std::cin, choice))
+    {
+        return;
+    }
+
+    std::optional<EquipmentStatus> status;
+    if (!choice.empty() && choice != "0")
+    {
+        if (choice.size() != 1 || choice.front() < '1'
+            || static_cast<std::size_t>(choice.front() - '1') >= kStatuses.size())
+        {
+            std::cout << "Invalid status selection.\n";
+            return;
+        }
+        status = kStatuses[static_cast<std::size_t>(choice.front() - '1')];
+    }
+
+    std::cout << "Equipment type (blank for all, e.g. Camera): ";
+    std::string category;
+    if (!std::getline(std::cin, category))
+    {
+        return;
+    }
+
+    const auto matches = filterEquipmentAvailability(inventory, status, category);
+    if (matches.empty())
+    {
+        std::cout << "No equipment matches the selected filters.\n";
+        return;
+    }
+
+    for (const Equipment& item : matches)
+    {
+        std::cout << item.getAssetTag() << " | " << item.getName() << " | "
+                  << item.getCategory() << " | " << statusLabel(item.getStatus()) << '\n';
+    }
+    std::cout << "Items: " << matches.size() << '\n';
+}
+
 }
 
 int main()
@@ -91,6 +154,7 @@ int main()
     while (true)
     {
         std::cout << "\n1. Search equipment by name\n"
+                  << "2. View equipment availability\n"
                   << "0. Exit\n"
                   << "> ";
 
@@ -102,9 +166,13 @@ int main()
         {
             searchByName(inventory);
         }
+        else if (choice == "2")
+        {
+            viewAvailability(inventory);
+        }
         else
         {
-            std::cout << "Choose 1 or 0.\n";
+            std::cout << "Choose 1, 2, or 0.\n";
         }
     }
 }
