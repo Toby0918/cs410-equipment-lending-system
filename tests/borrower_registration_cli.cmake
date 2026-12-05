@@ -2,7 +2,7 @@
 set(input_file "${CMAKE_CURRENT_BINARY_DIR}/borrower_registration_cli.txt")
 file(WRITE "${input_file}"
     "3\nU1001\nDemo Student\nstudent@example.test\n1\n"
-    "3\nU1001\nAnother Borrower\nother@example.test\n2\n"
+    "3\n \tU1001 \nAnother Borrower\nother@example.test\n2\n"
     "3\nU1002\n \nblank@example.test\n1\n"
     "3\nU1002\nDemo Faculty\nfaculty@example.test\n9\n"
     "3\nU1002\nDemo Faculty\nfaculty@example.test\n2\n"

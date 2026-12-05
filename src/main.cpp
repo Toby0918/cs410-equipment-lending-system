@@ -161,6 +161,27 @@ bool readLine(const char* prompt, std::string& input)
     return static_cast<bool>(std::getline(std::cin, input));
 }
 
+bool readBorrowerId(const char* prompt, std::string& borrowerId)
+{
+    if (!readLine(prompt, borrowerId))
+    {
+        return false;
+    }
+
+    constexpr char whitespace[] = " \t\r\n\v\f";
+    const auto first = borrowerId.find_first_not_of(whitespace);
+    if (first == std::string::npos)
+    {
+        borrowerId.clear();
+    }
+    else
+    {
+        const auto last = borrowerId.find_last_not_of(whitespace);
+        borrowerId = borrowerId.substr(first, last - first + 1);
+    }
+    return true;
+}
+
 // Use the same registry for each registration during this CLI session.
 void registerBorrower(BorrowerRegistry& registry)
 {
@@ -168,7 +189,7 @@ void registerBorrower(BorrowerRegistry& registry)
     std::string name;
     std::string email;
     std::string typeChoice;
-    if (!readLine("University ID: ", borrowerId) || !readLine("Name: ", name)
+    if (!readBorrowerId("University ID: ", borrowerId) || !readLine("Name: ", name)
         || !readLine("Email: ", email) || !readLine("Borrower type (1. Student, 2. Faculty): ", typeChoice))
     {
         return;
