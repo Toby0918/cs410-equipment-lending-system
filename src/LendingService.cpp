@@ -55,7 +55,7 @@ Loan LendingService::checkOut(const std::string& assetTag, const std::string& bo
         throw std::runtime_error("No borrower with ID " + borrowerId);
     }
 
-    if (!item->isAvailable())
+    if (!item->isAvailable() || findActiveLoan(assetTag).has_value())
     {
         throw std::runtime_error(assetTag + " is not available for checkout");
     }
@@ -71,11 +71,17 @@ Loan LendingService::checkOut(const std::string& assetTag, const std::string& bo
         throw std::runtime_error(type->getTypeName() + " equipment is for faculty only");
     }
 
+    const Loan* overdueLoan = findOverdueLoan(borrowerId, today);
     const BorrowerEligibility eligibility =
-        borrower->checkEligibility(countActiveLoans(borrowerId), hasOverdueLoans(borrowerId, today));
+        borrower->checkEligibility(countActiveLoans(borrowerId), overdueLoan != nullptr);
     if (eligibility != BorrowerEligibility::Eligible)
     {
-        throw std::runtime_error(describeIneligibility(eligibility));
+        std::string reason = describeIneligibility(eligibility);
+        if (eligibility == BorrowerEligibility::OverdueLoans && overdueLoan != nullptr)
+        {
+            reason += " (" + overdueLoan->getLoanId() + ")";
+        }
+        throw std::runtime_error(reason);
     }
 
     Loan loan(makeLoanId(), assetTag, borrowerId, today, type->calculateDueDate(today));
@@ -91,12 +97,13 @@ Loan LendingService::checkOut(const std::string& assetTag, const std::string& bo
     return copyForCaller;
 }
 
-void LendingService::returnItem(const std::string& assetTag, const ReturnRecord& returnRecord)
+void LendingService::returnItem(const std::string& assetTag, const std::string& loanId,
+                                const ReturnRecord& returnRecord)
 {
     Loan* openLoan = nullptr;
     for (Loan& loan : loans_)
     {
-        if (!loan.isClosed() && loan.getAssetTag() == assetTag)
+        if (!loan.isClosed() && loan.getAssetTag() == assetTag && loan.getLoanId() == loanId)
         {
             openLoan = &loan;
             break;
@@ -104,7 +111,7 @@ void LendingService::returnItem(const std::string& assetTag, const ReturnRecord&
     }
     if (openLoan == nullptr)
     {
-        throw std::runtime_error("No open loan for asset tag " + assetTag);
+        throw std::runtime_error("No open loan for asset tag " + assetTag + " and loan ID " + loanId);
     }
 
     Equipment* item = inventory_.findByAssetTag(assetTag);
@@ -132,14 +139,19 @@ int LendingService::countActiveLoans(const std::string& borrowerId) const
 
 bool LendingService::hasOverdueLoans(const std::string& borrowerId, const Date& today) const
 {
+    return findOverdueLoan(borrowerId, today) != nullptr;
+}
+
+const Loan* LendingService::findOverdueLoan(const std::string& borrowerId, const Date& today) const
+{
     for (const Loan& loan : loans_)
     {
         if (loan.getBorrowerId() == borrowerId && loan.isOverdue(today))
         {
-            return true;
+            return &loan;
         }
     }
-    return false;
+    return nullptr;
 }
 
 std::optional<Loan> LendingService::findActiveLoan(const std::string& assetTag) const

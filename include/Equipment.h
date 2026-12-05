@@ -39,6 +39,10 @@ public:
         EquipmentStatus status = EquipmentStatus::Available
     );
 
+    // Keep the item's identity stable when accessed through the inventory.
+    Equipment(const Equipment&) = default;
+    Equipment& operator=(const Equipment&) = delete;
+
     // Return the university asset tag.
     // 返回学校资产编号。
     std::string getAssetTag() const;

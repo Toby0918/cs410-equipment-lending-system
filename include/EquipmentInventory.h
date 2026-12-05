@@ -16,8 +16,8 @@ public:
     void addType(const EquipmentType& type);
 
     // Adds a new item. Throws std::runtime_error if the asset tag is already
-    // used, the item's category isn't in the catalog, or the item isn't
-    // Available. Nothing is added when it throws.
+    // used, the item's category isn't in the catalog, its serial number is
+    // blank, or the item isn't Available. Nothing is added when it throws.
     void add(const Equipment& equipment);
 
     // The live item, or nullptr if no item has this asset tag.

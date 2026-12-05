@@ -18,6 +18,10 @@ void EquipmentInventory::add(const Equipment& equipment)
     {
         throw std::runtime_error("The category " + equipment.getCategory() + " is not in the catalog");
     }
+    if (equipment.getSerialNumber().find_first_not_of(" \t\r\n\v\f") == std::string::npos)
+    {
+        throw std::runtime_error("New equipment needs a serial number");
+    }
     if (!equipment.isAvailable())
     {
         throw std::runtime_error("New equipment must be Available");
