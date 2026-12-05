@@ -15,8 +15,10 @@ class EquipmentInventory;
 class LendingService
 {
 public:
-    // Uses the team's inventory and borrower registry but does not own them.
+    // Use one service for the session's inventory and borrower registry.
     LendingService(EquipmentInventory& inventory, BorrowerRegistry& borrowers);
+    LendingService(const LendingService&) = delete;
+    LendingService& operator=(const LendingService&) = delete;
 
     // Checks the item out to the borrower and returns a copy of the new loan.
     // The due date comes from the item's equipment type.
@@ -26,10 +28,10 @@ public:
     // eligible. A rejected checkout changes nothing.
     Loan checkOut(const std::string& assetTag, const std::string& borrowerId, const Date& today);
 
-    // Closes the item's open loan and updates the item's status.
-    // Throws std::runtime_error if the item has no open loan, or if the return
-    // is rejected. A rejected return changes nothing.
-    void returnItem(const std::string& assetTag, const ReturnRecord& returnRecord);
+    // Closes the specified loan for this item and updates the item's status.
+    // Throws std::runtime_error if that loan isn't open or the return is rejected.
+    // A rejected return changes nothing.
+    void returnItem(const std::string& assetTag, const std::string& loanId, const ReturnRecord& returnRecord);
 
     // How many loans the borrower hasn't returned yet.
     int countActiveLoans(const std::string& borrowerId) const;
@@ -47,6 +49,8 @@ public:
     std::vector<Loan> getLoanHistory() const;
 
 private:
+    const Loan* findOverdueLoan(const std::string& borrowerId, const Date& today) const;
+
     // The next loan ID, such as "L-0001".
     std::string makeLoanId() const;
 

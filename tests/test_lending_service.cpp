@@ -3,6 +3,7 @@
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "Borrower.h"
@@ -14,6 +15,9 @@
 
 namespace
 {
+
+static_assert(!std::is_copy_constructible_v<LendingService>);
+static_assert(!std::is_copy_assignable_v<LendingService>);
 
 const Date kNov2(2026, 11, 2);
 
@@ -73,12 +77,23 @@ TEST_F(LendingServiceTest, CheckOutRejectsItemThatIsNotAvailable)
     EXPECT_THROW(lending.checkOut("CAM-001", "F-2001", nov3), std::runtime_error);
 
     lending.checkOut("CAM-002", "S-1001", kNov2);
-    lending.returnItem("CAM-002", ReturnRecord(nov3, ReturnCondition::MajorDamage, "Cracked lens"));
+    lending.returnItem("CAM-002", "L-0002", ReturnRecord(nov3, ReturnCondition::MajorDamage, "Cracked lens"));
     EXPECT_THROW(lending.checkOut("CAM-002", "F-2001", nov3), std::runtime_error);
 
     inventory.findByAssetTag("CAM-002")->markDamaged();
     EXPECT_THROW(lending.checkOut("CAM-002", "F-2001", nov3), std::runtime_error);
     EXPECT_EQ(lending.getLoanHistory().size(), 2u);
+}
+
+TEST_F(LendingServiceTest, OpenLoanBlocksCheckoutEvenIfItemStatusWasReset)
+{
+    lending.checkOut("CAM-001", "S-1001", kNov2);
+    inventory.findByAssetTag("CAM-001")->markReturned(ReturnCondition::Good);
+
+    EXPECT_THROW(lending.checkOut("CAM-001", "F-2001", kNov2), std::runtime_error);
+    EXPECT_EQ(lending.getLoanHistory().size(), 1u);
+    EXPECT_EQ(lending.countActiveLoans("S-1001"), 1);
+    EXPECT_EQ(lending.countActiveLoans("F-2001"), 0);
 }
 
 TEST_F(LendingServiceTest, FacultyOnlyTypeRejectsStudentButAllowsFaculty)
@@ -118,10 +133,20 @@ TEST_F(LendingServiceTest, CheckOutRejectsBorrowerAtLoanLimit)
 TEST_F(LendingServiceTest, CheckOutRejectsBorrowerWithOverdueLoan)
 {
     inventory.add(Equipment("CAM-003", "Canon EOS R50", "Camera", "EOS R50", "SN-1003"));
-    lending.checkOut("CAM-001", "S-1001", kNov2);
+    const Loan overdue = lending.checkOut("CAM-001", "S-1001", kNov2);
 
     EXPECT_NO_THROW(lending.checkOut("CAM-002", "S-1001", Date(2026, 11, 9)));
-    EXPECT_THROW(lending.checkOut("CAM-003", "S-1001", Date(2026, 11, 10)), std::runtime_error);
+    try
+    {
+        lending.checkOut("CAM-003", "S-1001", Date(2026, 11, 10));
+        ADD_FAILURE() << "Checkout should reject an overdue borrower";
+    }
+    catch (const std::runtime_error& error)
+    {
+        EXPECT_NE(std::string(error.what()).find(overdue.getLoanId()), std::string::npos);
+    }
+    EXPECT_EQ(statusOf("CAM-003"), EquipmentStatus::Available);
+    EXPECT_EQ(lending.getLoanHistory().size(), 2u);
 }
 
 TEST_F(LendingServiceTest, RejectedCheckOutDoesNotUseALoanId)
@@ -133,7 +158,7 @@ TEST_F(LendingServiceTest, RejectedCheckOutDoesNotUseALoanId)
 TEST_F(LendingServiceTest, GoodReturnClosesLoanAndMakesItemAvailable)
 {
     lending.checkOut("CAM-001", "S-1001", kNov2);
-    lending.returnItem("CAM-001", ReturnRecord(Date(2026, 11, 8), ReturnCondition::Good));
+    lending.returnItem("CAM-001", "L-0001", ReturnRecord(Date(2026, 11, 8), ReturnCondition::Good));
 
     EXPECT_EQ(statusOf("CAM-001"), EquipmentStatus::Available);
     EXPECT_FALSE(lending.findActiveLoan("CAM-001").has_value());
@@ -146,7 +171,7 @@ TEST_F(LendingServiceTest, GoodReturnClosesLoanAndMakesItemAvailable)
 TEST_F(LendingServiceTest, DamagedReturnSendsItemToMaintenance)
 {
     lending.checkOut("CAM-001", "S-1001", kNov2);
-    lending.returnItem("CAM-001",
+    lending.returnItem("CAM-001", "L-0001",
                        ReturnRecord(Date(2026, 11, 8), ReturnCondition::MajorDamage, "Cracked lens"));
 
     EXPECT_EQ(statusOf("CAM-001"), EquipmentStatus::UnderMaintenance);
@@ -159,27 +184,48 @@ TEST_F(LendingServiceTest, DamagedReturnSendsItemToMaintenance)
 TEST_F(LendingServiceTest, ReturnRejectsItemWithNoOpenLoan)
 {
     const ReturnRecord goodReturn(Date(2026, 11, 8), ReturnCondition::Good);
-    EXPECT_THROW(lending.returnItem("CAM-001", goodReturn), std::runtime_error);
-    EXPECT_THROW(lending.returnItem("CAM-999", goodReturn), std::runtime_error);
+    EXPECT_THROW(lending.returnItem("CAM-001", "L-0001", goodReturn), std::runtime_error);
+    EXPECT_THROW(lending.returnItem("CAM-999", "L-0001", goodReturn), std::runtime_error);
 }
 
 TEST_F(LendingServiceTest, SecondReturnIsRejected)
 {
     lending.checkOut("CAM-001", "S-1001", kNov2);
-    lending.returnItem("CAM-001", ReturnRecord(Date(2026, 11, 8), ReturnCondition::Good));
+    lending.returnItem("CAM-001", "L-0001", ReturnRecord(Date(2026, 11, 8), ReturnCondition::Good));
 
-    EXPECT_THROW(lending.returnItem("CAM-001", ReturnRecord(Date(2026, 11, 9), ReturnCondition::Good)),
+    EXPECT_THROW(lending.returnItem("CAM-001", "L-0001", ReturnRecord(Date(2026, 11, 9), ReturnCondition::Good)),
                  std::runtime_error);
     const std::vector<Loan> history = lending.getLoanHistory();
     ASSERT_TRUE(history[0].getReturnRecord().has_value());
     EXPECT_EQ(history[0].getReturnRecord()->getReturnDate(), Date(2026, 11, 8));
 }
 
+TEST_F(LendingServiceTest, PriorLoanReturnCannotCloseNewLoanForSameAsset)
+{
+    const Loan first = lending.checkOut("CAM-001", "S-1001", kNov2);
+    const ReturnRecord sameDayReturn(kNov2, ReturnCondition::Good);
+    lending.returnItem("CAM-001", first.getLoanId(), sameDayReturn);
+    const Loan second = lending.checkOut("CAM-001", "F-2001", kNov2);
+
+    EXPECT_THROW(lending.returnItem("CAM-001", first.getLoanId(), sameDayReturn), std::runtime_error);
+    EXPECT_THROW(lending.returnItem("CAM-002", second.getLoanId(), sameDayReturn), std::runtime_error);
+    EXPECT_EQ(statusOf("CAM-001"), EquipmentStatus::OnLoan);
+    const std::optional<Loan> active = lending.findActiveLoan("CAM-001");
+    ASSERT_TRUE(active.has_value());
+    EXPECT_EQ(active->getLoanId(), second.getLoanId());
+    EXPECT_EQ(active->getBorrowerId(), "F-2001");
+
+    const std::vector<Loan> history = lending.getLoanHistory();
+    ASSERT_EQ(history.size(), 2u);
+    EXPECT_TRUE(history[0].isClosed());
+    EXPECT_FALSE(history[1].isClosed());
+}
+
 TEST_F(LendingServiceTest, RejectedReturnChangesNothing)
 {
     lending.checkOut("CAM-001", "S-1001", kNov2);
 
-    EXPECT_THROW(lending.returnItem("CAM-001", ReturnRecord(Date(2026, 11, 1), ReturnCondition::Good)),
+    EXPECT_THROW(lending.returnItem("CAM-001", "L-0001", ReturnRecord(Date(2026, 11, 1), ReturnCondition::Good)),
                  std::runtime_error);
     EXPECT_EQ(statusOf("CAM-001"), EquipmentStatus::OnLoan);
     EXPECT_TRUE(lending.findActiveLoan("CAM-001").has_value());
@@ -189,7 +235,7 @@ TEST_F(LendingServiceTest, RejectedReturnChangesNothing)
 TEST_F(LendingServiceTest, HistoryKeepsEveryLoan)
 {
     lending.checkOut("CAM-001", "S-1001", kNov2);
-    lending.returnItem("CAM-001", ReturnRecord(Date(2026, 11, 8), ReturnCondition::Good));
+    lending.returnItem("CAM-001", "L-0001", ReturnRecord(Date(2026, 11, 8), ReturnCondition::Good));
     lending.checkOut("CAM-001", "F-2001", Date(2026, 11, 8));
 
     const std::vector<Loan> history = lending.getLoanHistory();
@@ -216,7 +262,7 @@ TEST_F(LendingServiceTest, OverdueListHasOnlyOpenLoansPastTheirDueDate)
 {
     lending.checkOut("CAM-001", "S-1001", kNov2);
     lending.checkOut("CAM-002", "F-2001", kNov2);
-    lending.returnItem("CAM-002", ReturnRecord(Date(2026, 11, 12), ReturnCondition::Good));
+    lending.returnItem("CAM-002", "L-0002", ReturnRecord(Date(2026, 11, 12), ReturnCondition::Good));
 
     EXPECT_TRUE(lending.getOverdueLoans(Date(2026, 11, 9)).empty());
     const std::vector<Loan> overdue = lending.getOverdueLoans(Date(2026, 11, 12));
