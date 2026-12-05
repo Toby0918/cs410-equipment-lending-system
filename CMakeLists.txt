@@ -93,4 +93,11 @@ if(BUILD_TESTING)
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/search_cli.cmake"
         )
     endforeach()
+
+    add_test(
+        NAME app_equipment_availability
+        COMMAND ${CMAKE_COMMAND}
+            "-DAPP_EXECUTABLE=$<TARGET_FILE:equipment_lending>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/availability_cli.cmake"
+    )
 endif()
