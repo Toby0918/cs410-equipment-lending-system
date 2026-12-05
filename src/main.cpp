@@ -147,7 +147,8 @@ void viewAvailability(const std::vector<Equipment>& inventory, const LendingServ
         if (const auto loan = lending.findActiveLoan(item.getAssetTag()))
         {
             std::cout << " | Borrower " << loan->getBorrowerId()
-                      << " | Due " << formatDate(loan->getDueDate());
+                      << " | Due " << formatDate(loan->getDueDate())
+                      << " | Loan " << loan->getLoanId();
         }
         std::cout << '\n';
     }
@@ -224,8 +225,9 @@ void returnEquipment(LendingService& lending)
         ReturnCondition::Good, ReturnCondition::MinorDamage,
         ReturnCondition::MajorDamage, ReturnCondition::MissingParts
     };
-    std::string assetTag, date, choice;
-    if (!readLine("Asset tag: ", assetTag) || !readLine("Return date (YYYY-MM-DD): ", date)
+    std::string assetTag, loanId, date, choice;
+    if (!readLine("Asset tag: ", assetTag) || !readLine("Loan ID: ", loanId)
+        || !readLine("Return date (YYYY-MM-DD): ", date)
         || !readLine("Condition (1. Good, 2. Minor damage, 3. Major damage, 4. Missing parts): ", choice))
     {
         return;
@@ -241,7 +243,7 @@ void returnEquipment(LendingService& lending)
         return;
     }
 
-    lending.returnItem(assetTag, ReturnRecord(parseDate(date), condition, description));
+    lending.returnItem(assetTag, loanId, ReturnRecord(parseDate(date), condition, description));
     std::cout << "Returned " << assetTag << ".\n";
 }
 
