@@ -228,7 +228,7 @@ Date parseDate(const std::string& text)
 void checkOut(LendingService& lending)
 {
     std::string assetTag, borrowerId, date;
-    if (!readLine("Asset tag: ", assetTag) || !readLine("Borrower ID: ", borrowerId)
+    if (!readLine("Asset tag: ", assetTag) || !readBorrowerId("Borrower ID: ", borrowerId)
         || !readLine("Checkout date (YYYY-MM-DD): ", date))
     {
         return;

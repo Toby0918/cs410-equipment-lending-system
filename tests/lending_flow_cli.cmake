@@ -1,7 +1,7 @@
 set(input_file "${CMAKE_CURRENT_BINARY_DIR}/lending_flow_cli.txt")
 file(WRITE "${input_file}"
     "3\nU1001\nDemo Student\nstudent@example.test\n1\n"
-    "4\nCAM-001\nU1001\n2026-12-05\n"
+    "4\nCAM-001\n U1001 \n2026-12-05\n"
     "2\n2\nCamera\n"
     "6\n2026-12-12\n6\n2026-12-13\n"
     "4\nCAM-002\nU1001\n2026-12-13\n"
