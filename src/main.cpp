@@ -1,12 +1,18 @@
 #include "BorrowerRegistry.h"
+#include "Date.h"
 #include "Equipment.h"
+#include "EquipmentInventory.h"
+#include "LendingService.h"
+#include "ReturnRecord.h"
 #include "equipment_availability.h"
 #include "name_search.h"
 
 #include <array>
 #include <cstddef>
+#include <iomanip>
 #include <iostream>
 #include <optional>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -75,9 +81,16 @@ void searchByName(const std::vector<Equipment>& inventory)
     }
 }
 
-// List the sample inventory using the staff member's status and type filters.
-// 按管理人员选择的状态和设备类型列出样例库存。
-void viewAvailability(const std::vector<Equipment>& inventory)
+std::string formatDate(const Date& date)
+{
+    std::ostringstream dateText;
+    dateText << std::setfill('0') << std::setw(4) << date.getYear() << '-'
+             << std::setw(2) << date.getMonth() << '-' << std::setw(2) << date.getDay();
+    return dateText.str();
+}
+
+// Read item status and active loans from the same records used for lending.
+void viewAvailability(const std::vector<Equipment>& inventory, const LendingService& lending)
 {
     constexpr std::array kStatuses
     {
@@ -130,7 +143,13 @@ void viewAvailability(const std::vector<Equipment>& inventory)
     for (const Equipment& item : matches)
     {
         std::cout << item.getAssetTag() << " | " << item.getName() << " | "
-                  << item.getCategory() << " | " << statusLabel(item.getStatus()) << '\n';
+                  << item.getCategory() << " | " << statusLabel(item.getStatus());
+        if (const auto loan = lending.findActiveLoan(item.getAssetTag()))
+        {
+            std::cout << " | Borrower " << loan->getBorrowerId()
+                      << " | Due " << formatDate(loan->getDueDate());
+        }
+        std::cout << '\n';
     }
     std::cout << "Items: " << matches.size() << '\n';
 }
@@ -171,23 +190,110 @@ void registerBorrower(BorrowerRegistry& registry)
     }
 }
 
+Date parseDate(const std::string& text)
+{
+    int year, month, day;
+    char firstDash, secondDash;
+    std::istringstream input(text);
+    if (!(input >> year >> firstDash >> month >> secondDash >> day)
+        || firstDash != '-' || secondDash != '-' || !(input >> std::ws).eof())
+    {
+        throw std::runtime_error("Enter a valid date in YYYY-MM-DD format.");
+    }
+    return Date(year, month, day);
+}
+
+void checkOut(LendingService& lending)
+{
+    std::string assetTag, borrowerId, date;
+    if (!readLine("Asset tag: ", assetTag) || !readLine("Borrower ID: ", borrowerId)
+        || !readLine("Checkout date (YYYY-MM-DD): ", date))
+    {
+        return;
+    }
+
+    const Loan loan = lending.checkOut(assetTag, borrowerId, parseDate(date));
+    std::cout << "Checked out " << assetTag << " as " << loan.getLoanId()
+              << ". Due " << formatDate(loan.getDueDate()) << ".\n";
+}
+
+void returnEquipment(LendingService& lending)
+{
+    constexpr std::array kConditions
+    {
+        ReturnCondition::Good, ReturnCondition::MinorDamage,
+        ReturnCondition::MajorDamage, ReturnCondition::MissingParts
+    };
+    std::string assetTag, date, choice;
+    if (!readLine("Asset tag: ", assetTag) || !readLine("Return date (YYYY-MM-DD): ", date)
+        || !readLine("Condition (1. Good, 2. Minor damage, 3. Major damage, 4. Missing parts): ", choice))
+    {
+        return;
+    }
+    if (choice.size() != 1 || choice.front() < '1' || choice.front() > '4')
+    {
+        throw std::runtime_error("Choose a return condition from 1 to 4.");
+    }
+    const auto condition = kConditions[static_cast<std::size_t>(choice.front() - '1')];
+    std::string description;
+    if (condition != ReturnCondition::Good && !readLine("Damage description: ", description))
+    {
+        return;
+    }
+
+    lending.returnItem(assetTag, ReturnRecord(parseDate(date), condition, description));
+    std::cout << "Returned " << assetTag << ".\n";
+}
+
+void viewOverdueLoans(const LendingService& lending)
+{
+    std::string date;
+    if (!readLine("As of date (YYYY-MM-DD): ", date))
+    {
+        return;
+    }
+
+    const auto overdue = lending.getOverdueLoans(parseDate(date));
+    if (overdue.empty())
+    {
+        std::cout << "No overdue loans.\n";
+        return;
+    }
+    for (const Loan& loan : overdue)
+    {
+        std::cout << loan.getLoanId() << " | " << loan.getAssetTag() << " | "
+                  << loan.getBorrowerId() << " | Due " << formatDate(loan.getDueDate()) << '\n';
+    }
+}
+
 }
 
 int main()
 {
     // These four demo records are the inventory for the Milestone 3 search.
     // M3 搜索使用这四条演示记录作为库存。
-    const std::vector<Equipment> inventory
+    const std::vector<Equipment> sampleItems
     {
         {"CAM-001", "Digital Camera", "Camera", "EOS R50", "DEMO-001"},
         {"CAM-002", "Action Camera", "Camera", "HERO12", "DEMO-002"},
         {"AUD-001", "USB Microphone", "Audio", "Yeti", "DEMO-003"},
         {"ACC-001", "Tripod", "Accessory", "Compact", "DEMO-004"}
     };
+    // Rehearsal loan periods use synthetic policy values.
+    EquipmentInventory inventory;
+    inventory.addType({"Camera", 7});
+    inventory.addType({"Audio", 7});
+    inventory.addType({"Accessory", 7});
+    for (const Equipment& item : sampleItems)
+    {
+        inventory.add(item);
+    }
     BorrowerRegistry borrowers;
+    LendingService lending(inventory, borrowers);
 
     std::cout << "University Equipment Lending System\n"
-              << "Sample inventory\n";
+              << "Sample inventory\n"
+              << "Rehearsal loan period: 7 days\n";
 
     std::string choice;
     while (true)
@@ -195,6 +301,9 @@ int main()
         std::cout << "\n1. Search equipment by name\n"
                   << "2. View equipment availability\n"
                   << "3. Register borrower\n"
+                  << "4. Check out equipment\n"
+                  << "5. Return equipment\n"
+                  << "6. View overdue loans\n"
                   << "0. Exit\n"
                   << "> ";
 
@@ -204,11 +313,11 @@ int main()
         }
         if (choice == "1")
         {
-            searchByName(inventory);
+            searchByName(inventory.listItems());
         }
         else if (choice == "2")
         {
-            viewAvailability(inventory);
+            viewAvailability(inventory.listItems(), lending);
         }
         else if (choice == "3")
         {
@@ -216,7 +325,29 @@ int main()
         }
         else
         {
-            std::cout << "Choose 1, 2, 3, or 0.\n";
+            try
+            {
+                if (choice == "4")
+                {
+                    checkOut(lending);
+                }
+                else if (choice == "5")
+                {
+                    returnEquipment(lending);
+                }
+                else if (choice == "6")
+                {
+                    viewOverdueLoans(lending);
+                }
+                else
+                {
+                    std::cout << "Choose an option from 0 to 6.\n";
+                }
+            }
+            catch (const std::runtime_error& error)
+            {
+                std::cout << error.what() << '\n';
+            }
         }
     }
 }

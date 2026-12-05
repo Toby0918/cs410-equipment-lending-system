@@ -57,3 +57,14 @@ const EquipmentType* EquipmentInventory::getType(const std::string& category) co
     }
     return &it->second;
 }
+
+std::vector<Equipment> EquipmentInventory::listItems() const
+{
+    std::vector<Equipment> items;
+    items.reserve(items_.size());
+    for (const auto& entry : items_)
+    {
+        items.push_back(entry.second);
+    }
+    return items;
+}
