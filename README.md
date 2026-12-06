@@ -19,6 +19,25 @@ The University Equipment Lending System will help track equipment by adding new 
 The layout follows the CS410 Week 6.2 Sprint 0 slides, pages 6–8. Empty directories were initially tracked using `.gitkeep` placeholders. Remove a placeholder when its directory contains project files.
 目录结构参考 CS410 Week 6.2 Sprint 0 课件第 6–8 页。空目录最初通过 `.gitkeep` 占位文件纳入版本管理；目录中加入实际项目文件后，可删除相应占位文件。
 
+## Milestone 1 requirements and product backlog / 里程碑 1 需求与产品待办
+
+The M1 backlog records the project goal, stakeholders, requirements, user stories, acceptance criteria, and open policy questions. The six core user stories are labeled `Must`. [Project goal](https://github.com/Toby0918/cs410-equipment-lending-system/issues/24) · [Requirements and issues](https://github.com/Toby0918/cs410-equipment-lending-system/issues) · [Product backlog board](https://github.com/users/Toby0918/projects/2)
+
+M1 待办记录项目目标、利益相关方、需求、用户故事、验收标准和待确认的规则。以下六条核心用户故事均标为 `Must`。
+
+| User story / 用户故事 | Issue |
+| --- | --- |
+| Search equipment by name / 按名称搜索设备 | [#1](https://github.com/Toby0918/cs410-equipment-lending-system/issues/1) |
+| Add equipment to inventory / 登记设备 | [#2](https://github.com/Toby0918/cs410-equipment-lending-system/issues/2) |
+| Register borrowers and check eligibility / 注册借用人并核对资格 | [#3](https://github.com/Toby0918/cs410-equipment-lending-system/issues/3) |
+| Check out equipment and calculate the due date / 借出设备并计算到期日 | [#14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) |
+| Process a return and record condition / 归还设备并记录状况 | [#15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15) |
+| View availability and overdue loans / 查看可用设备与逾期借用 | [#16](https://github.com/Toby0918/cs410-equipment-lending-system/issues/16) |
+
+Quality requirements cover preserving loan and return history, restricting staff operations to authorized users, and a one-minute checkout target whose measurement conditions still need confirmation. [Data integrity](https://github.com/Toby0918/cs410-equipment-lending-system/issues/6) · [Staff authorization](https://github.com/Toby0918/cs410-equipment-lending-system/issues/12) · [Usability](https://github.com/Toby0918/cs410-equipment-lending-system/issues/13)
+
+质量要求包括保留借还历史、限制只有授权人员可以执行管理操作，以及一分钟完成借出的易用性目标。该目标的测量条件仍待确认。
+
 ## Milestone 2 architecture and design / 里程碑 2 架构与设计
 
 [Submitted design PDF / 提交版 PDF](docs/Project5_Milestone2_Architecture_Design_2026-10-16.pdf) · [Editable Markdown and UML / 可编辑设计文档与 UML](docs/Project5_Milestone2_Architecture_Design_2026-10-16.md)
@@ -31,8 +50,8 @@ The command-line application searches four sample equipment records from the cla
 
 | CLI input / 命令行输入 | Expected result / 预期结果 |
 | --- | --- |
-| Enter `1`, then type `CaMeRa`. / 输入 `1`，再输入 `CaMeRa)。 | Two camera records and `Matches: 2`. / 显示两条相机记录和 `Matches: 2)。 |
-| Enter `1`, then type `laptop`. / 输入 `1`，再输入 `laptop)。 | `No matching equipment found.` |
+| Enter `1`, then type `CaMeRa`. / 输入 `1`，再输入 `CaMeRa`。 | Two camera records and `Matches: 2`. / 显示两条相机记录和 `Matches: 2`。 |
+| Enter `1`, then type `laptop`. / 输入 `1`，再输入 `laptop`。 | `No matching equipment found.` |
 | Enter `1`, then press Enter at the keyword prompt. / 输入 `1`，在关键词提示处直接按回车。 | `Please enter a nonblank keyword.` |
 
 Press Enter after each input. Enter `0` at the menu to exit.
@@ -41,11 +60,21 @@ Press Enter after each input. Enter `0` at the menu to exit.
 GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is enabled. Internet access is required to download the dependency when it is not already cached.
 开启 `BUILD_TESTING` 时，CMake 通过 FetchContent 获取 GoogleTest 1.18.0；本机尚无依赖缓存时，下载需要联网。
 
-## Loan and return models / 借用与归还模型
+## Milestone 4 Tested MVP / 里程碑 4 测试版 MVP
 
-The `lending_core` library includes `Date`, `Loan`, and `ReturnRecord` for calendar dates, loan dates, and return condition records. CLI checkout and return integration is tracked in [Issue #14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) and [Issue #15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15).
+**Integration in progress.** The CLI currently supports name search on sample inventory. The shared `lending_core` library has equipment, date, loan, and return record models. [PR #41](https://github.com/Toby0918/cs410-equipment-lending-system/pull/41) added and tested the return operation for an existing loan and matching equipment. The verified `main` baseline passed all 46 tests in Ubuntu CI, including normal returns, damaged returns, repeated returns, and unchanged state after a rejection. [Main CI](https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/46831989470)
 
-`lending_core` 库包含 `Date`、`Loan` 和 `ReturnRecord`，用于存储日历日期、借用日期及归还状况。命令行的借出与归还集成由 [Issue #14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) 和 [Issue #15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15) 跟踪。
+**集成中。** CLI 目前支持样例库存的名称搜索。`lending_core` 包含设备、日期、借用和归还记录模型。PR #41 新增并测试了已有借用记录与对应设备的归还操作。已核验的 `main` 版本在 Ubuntu CI 通过全部 46 项测试，覆盖正常归还、损坏归还、重复归还及失败后状态保持。
+
+M4 still needs a single staff workflow against the shared inventory and borrower records. Connect inventory and borrower lookup, run search → checkout → return → verify item and loan status from the CLI, and rerun normal and rejection cases against the integrated build. Confirm the due-date policy and final return-status mapping before treating the relevant stories as complete. [Inventory #2](https://github.com/Toby0918/cs410-equipment-lending-system/issues/2) · [Borrowers #3](https://github.com/Toby0918/cs410-equipment-lending-system/issues/3) · [Checkout #14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) · [Return #15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15) · [Overdue #16](https://github.com/Toby0918/cs410-equipment-lending-system/issues/16)
+
+M4 仍需把共享库存和借用人记录接入同一条操作流程。在 CLI 跑通「搜索 → 借出 → 归还 → 核对设备与借用状态」，并在集成版本上复测成功与拒绝场景。到期规则和损坏归还状态映射需确认后才能完成相应验收。
+
+## Milestone 5 Final Engineering Release / 里程碑 5 最终工程发布
+
+The release draft collects build and run instructions, the current verification evidence, requirements and design references, release notes, known issues, technical debt, and the final demo checklist. Record the final release tag, commit, CI run, and demo evidence after integration. [M5 release draft / M5 发布草稿](docs/Project5_M5_Release_Draft.md)
+
+发布草稿汇总了构建与运行步骤、当前核验证据、需求与设计链接、发布说明、已知问题、技术债和演示清单。集成完成后，补上最终版本标签、提交、CI 和演示凭据。
 
 ## Build, run, and test on Windows / Windows 下的构建、运行与测试
 
