@@ -2,8 +2,14 @@
 
 #include <stdexcept>
 
-EquipmentType::EquipmentType(const std::string& typeName, int maxLoanDays, bool facultyOnly)
-    : typeName_(typeName), maxLoanDays_(maxLoanDays), facultyOnly_(facultyOnly)
+EquipmentType::EquipmentType(
+    const std::string& typeName,
+    int maxLoanDays,
+    bool facultyOnly
+)
+    : typeName_(typeName),
+      maxLoanDays_(maxLoanDays),
+      facultyOnly_(facultyOnly)
 {
     if (typeName.find_first_not_of(" \t\r\n\v\f") == std::string::npos)
     {

@@ -11,47 +11,62 @@
 class BorrowerRegistry;
 class EquipmentInventory;
 
-// Checks equipment out and back in, and keeps the history of every loan.
+// Coordinate checkout and return and keep the session's loan history.
+// 协调借出和归还，保留本次会话的借用历史。
 class LendingService
 {
 public:
-    // Use one service for the session's inventory and borrower registry.
+    // Use one service per session to share inventory, borrowers, and active loans.
+    // 每次会话复用一个服务，共享库存、借用人和未归还的借用记录。
     LendingService(EquipmentInventory& inventory, BorrowerRegistry& borrowers);
     LendingService(const LendingService&) = delete;
     LendingService& operator=(const LendingService&) = delete;
 
-    // Checks the item out to the borrower and returns a copy of the new loan.
-    // The due date comes from the item's equipment type.
-    // Throws std::runtime_error if the item or borrower doesn't exist, the item
-    // isn't Available, its category isn't in the catalog, the type is
-    // faculty-only and the borrower isn't faculty, or the borrower isn't
-    // eligible. A rejected checkout changes nothing.
-    Loan checkOut(const std::string& assetTag, const std::string& borrowerId, const Date& today);
+    // Check eligibility and availability before recording a loan with the type's due date.
+    // 先核对借用资格和设备可用性，再按设备类型计算到期日并登记借用。
+    // A rejected checkout throws std::runtime_error and leaves inventory and history unchanged.
+    // 借出被拒绝时抛出 std::runtime_error，并保持库存和历史记录原样。
+    Loan checkOut(
+        const std::string& assetTag,
+        const std::string& borrowerId,
+        const Date& today
+    );
 
-    // Closes the specified loan for this item and updates the item's status.
-    // Throws std::runtime_error if that loan isn't open or the return is rejected.
-    // A rejected return changes nothing.
-    void returnItem(const std::string& assetTag, const std::string& loanId, const ReturnRecord& returnRecord);
+    // Close the open loan matching both identifiers and update the item in the same operation.
+    // 同时匹配资产编号和借用编号，在同一次操作中关闭借用并更新设备。
+    // A rejected return throws std::runtime_error and leaves both records unchanged.
+    // 归还被拒绝时抛出 std::runtime_error，并保持两条记录原样。
+    void returnItem(
+        const std::string& assetTag,
+        const std::string& loanId,
+        const ReturnRecord& returnRecord
+    );
 
-    // How many loans the borrower hasn't returned yet.
+    // Count the borrower's open loans for eligibility checks.
+    // 统计该借用人未归还的借用，供资格核对使用。
     int countActiveLoans(const std::string& borrowerId) const;
 
-    // True if any of the borrower's open loans is overdue on `today`.
+    // Check whether the borrower has an open loan past its due date.
+    // 核对该借用人是否有已超过到期日的未归还记录。
     bool hasOverdueLoans(const std::string& borrowerId, const Date& today) const;
 
-    // The item's open loan (borrower and due date), or empty if it isn't out.
+    // Return the item's open loan for availability displays, if one exists.
+    // 如有未归还的借用，返回该记录供可用性界面显示。
     std::optional<Loan> findActiveLoan(const std::string& assetTag) const;
 
-    // Every open loan that is overdue on `today`.
+    // List open loans past their due dates on the given day.
+    // 按指定日期列出已逾期且尚未归还的借用。
     std::vector<Loan> getOverdueLoans(const Date& today) const;
 
-    // Every loan ever made, open and closed, oldest first. Nothing is deleted.
+    // Return both open and closed loans in checkout order for the session.
+    // 按借出顺序返回本次会话中未归还及已归还的借用记录。
     std::vector<Loan> getLoanHistory() const;
 
 private:
     const Loan* findOverdueLoan(const std::string& borrowerId, const Date& today) const;
 
-    // The next loan ID, such as "L-0001".
+    // Format the next session loan ID, such as "L-0001".
+    // 格式化本次会话的下一个借用编号，例如 "L-0001"。
     std::string makeLoanId() const;
 
     EquipmentInventory& inventory_;
