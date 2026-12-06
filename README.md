@@ -62,19 +62,19 @@ GoogleTest 1.18.0 is obtained through CMake FetchContent when `BUILD_TESTING` is
 
 ## Milestone 4 Tested MVP / 里程碑 4 测试版 MVP
 
-**Integration in progress.** The CLI currently supports name search on sample inventory. The shared `lending_core` library has equipment, date, loan, and return record models. [PR #41](https://github.com/Toby0918/cs410-equipment-lending-system/pull/41) added and tested the return operation for an existing loan and matching equipment. The verified `main` baseline passed all 46 tests in Ubuntu CI, including normal returns, damaged returns, repeated returns, and unchanged state after a rejection. [Main CI](https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/46831989470)
+The M4 baseline supported name search on sample inventory. [PR #41](https://github.com/Toby0918/cs410-equipment-lending-system/pull/41) added model-level return coordination for an existing loan and matching equipment. The verified baseline passed 46 tests in Ubuntu CI, including normal, damaged, repeated, and rejected returns. [M4 baseline CI](https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/46831989470)
 
-**集成中。** CLI 目前支持样例库存的名称搜索。`lending_core` 包含设备、日期、借用和归还记录模型。PR #41 新增并测试了已有借用记录与对应设备的归还操作。已核验的 `main` 版本在 Ubuntu CI 通过全部 46 项测试，覆盖正常归还、损坏归还、重复归还及失败后状态保持。
-
-M4 still needs a single staff workflow against the shared inventory and borrower records. Connect inventory and borrower lookup, run search → checkout → return → verify item and loan status from the CLI, and rerun normal and rejection cases against the integrated build. Confirm the due-date policy and final return-status mapping before treating the relevant stories as complete. [Inventory #2](https://github.com/Toby0918/cs410-equipment-lending-system/issues/2) · [Borrowers #3](https://github.com/Toby0918/cs410-equipment-lending-system/issues/3) · [Checkout #14](https://github.com/Toby0918/cs410-equipment-lending-system/issues/14) · [Return #15](https://github.com/Toby0918/cs410-equipment-lending-system/issues/15) · [Overdue #16](https://github.com/Toby0918/cs410-equipment-lending-system/issues/16)
-
-M4 仍需把共享库存和借用人记录接入同一条操作流程。在 CLI 跑通「搜索 → 借出 → 归还 → 核对设备与借用状态」，并在集成版本上复测成功与拒绝场景。到期规则和损坏归还状态映射需确认后才能完成相应验收。
+M4 基线支持样例库存中的名称搜索。PR #41 增加了已有借用记录与对应设备的归还操作。基线在 Ubuntu CI 通过 46 项测试，覆盖正常归还、损坏归还、重复归还及拒绝归还后的状态保持。
 
 ## Milestone 5 Final Engineering Release / 里程碑 5 最终工程发布
 
-The release draft collects build and run instructions, the current verification evidence, requirements and design references, release notes, known issues, technical debt, and the final demo checklist. Record the final release tag, commit, CI run, and demo evidence after integration. [M5 release draft / M5 发布草稿](docs/Project5_M5_Release_Draft.md)
+[PR #50](https://github.com/Toby0918/cs410-equipment-lending-system/pull/50) connects borrower registration, inventory search and availability, checkout, returns, and overdue reporting in one CLI session. The merged build at [6a750ec](https://github.com/Toby0918/cs410-equipment-lending-system/commit/6a750ec956ee28eded96fac63dedc5a7710ee313) passed all 101 tests on Windows and in [Ubuntu CI](https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/47673111185).
 
-发布草稿汇总了构建与运行步骤、当前核验证据、需求与设计链接、发布说明、已知问题、技术债和演示清单。集成完成后，补上最终版本标签、提交、CI 和演示凭据。
+PR #50 已把借用人注册、库存搜索和可用性查询、借出、归还与逾期查询接入同一条命令行流程。合并后的版本在 Windows 和 Ubuntu 各通过 101 项测试。
+
+The demo starts with four sample items and uses a seven-day loan period. Inventory, borrowers, and loan history are held in memory for the session. The release draft includes build commands, exact demo inputs, verification results, and the remaining limitations. [M5 release draft / M5 发布草稿](docs/Project5_M5_Release_Draft.md)
+
+演示使用四条样例设备记录和七天借期。库存、借用人与借还记录在当前会话中保存在内存。具体构建命令、演示输入、核验结果与已知限制见 M5 发布草稿。
 
 ## Build, run, and test on Windows / Windows 下的构建、运行与测试
 
@@ -85,18 +85,20 @@ Run these commands in PowerShell from the repository root:
 在仓库根目录的 PowerShell 中执行以下命令：
 
 ```powershell
-$cs410BuildDir = Join-Path $env:TEMP "cs410-equipment-lending-m3-build"
+$cs410BuildDir = Join-Path $env:TEMP "cs410-equipment-lending-build"
 cmake -S . -B "$cs410BuildDir" -G Ninja -DBUILD_TESTING=ON
 cmake --build "$cs410BuildDir"
 & "$cs410BuildDir\equipment_lending.exe"
 ctest --test-dir "$cs410BuildDir" --output-on-failure --no-tests=error
 ```
 
-The application opens the search menu. Try one of the examples above, then enter `0` to return to PowerShell and run CTest.
-程序会打开搜索菜单。试用上面的示例后，输入 `0` 返回 PowerShell，再运行 CTest。
+At the main menu, choose 1 to search, 2 to view availability, 3 to register a borrower, 4 to check out, 5 to return, 6 to list overdue loans, or 0 to exit. Checkout prints the loan ID and due date. Return asks for the asset tag, that loan ID, the date, and the condition. A damaged return also asks for a description.
 
-The test suite includes the three `app_search_*` cases for matching, no matches, and empty input. The build stays in the system temporary directory.
-测试套件包含三个 `app_search_*` 用例，分别验证有结果、无结果和空输入。构建文件位于系统临时目录。
+主菜单的 1–6 依次是搜索、查询可用性、注册借用人、借出、归还、查看逾期，输入 0 退出。借出会显示借用编号与到期日。归还需输入资产编号、对应借用编号、日期和设备状况。损坏归还还须填写描述。
+
+The CTest suite covers search, availability, borrower registration, and the full checkout and return flow, including rejected operations. [M5 end-to-end test](tests/lending_flow_cli.cmake)
+
+CTest 覆盖搜索、设备可用性、借用人注册以及完整借还流程，也验证请求被拒绝后的状态。
 
 ## Continuous integration / 持续集成
 
