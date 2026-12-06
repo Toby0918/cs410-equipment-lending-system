@@ -2,6 +2,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include "Equipment.h"
 #include "EquipmentType.h"
@@ -28,6 +29,9 @@ public:
 
     // The type for an item's category, or nullptr if it isn't in the catalog.
     const EquipmentType* getType(const std::string& category) const;
+
+    // Returns a snapshot of the live inventory for search and display.
+    std::vector<Equipment> listItems() const;
 
 private:
     std::map<std::string, Equipment> items_;
