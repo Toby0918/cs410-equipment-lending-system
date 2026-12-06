@@ -100,4 +100,11 @@ if(BUILD_TESTING)
             "-DAPP_EXECUTABLE=$<TARGET_FILE:equipment_lending>"
             -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/availability_cli.cmake"
     )
+
+    add_test(
+        NAME app_borrower_registration
+        COMMAND ${CMAKE_COMMAND}
+            "-DAPP_EXECUTABLE=$<TARGET_FILE:equipment_lending>"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/tests/borrower_registration_cli.cmake"
+    )
 endif()
