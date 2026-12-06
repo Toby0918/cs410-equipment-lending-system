@@ -16,7 +16,8 @@
 namespace
 {
 
-// Staff-facing reason for an eligibility result other than Eligible.
+// Keep staff-facing denial messages alongside the lending workflow.
+// 将面向工作人员的拒绝说明放在借还流程中。
 std::string describeIneligibility(BorrowerEligibility eligibility)
 {
     switch (eligibility)
@@ -40,9 +41,14 @@ LendingService::LendingService(EquipmentInventory& inventory, BorrowerRegistry& 
 {
 }
 
-Loan LendingService::checkOut(const std::string& assetTag, const std::string& borrowerId, const Date& today)
+Loan LendingService::checkOut(
+    const std::string& assetTag,
+    const std::string& borrowerId,
+    const Date& today
+)
 {
-    // Check everything first. Nothing changes until every check has passed.
+    // Validate checkout before changing either the item status or loan history.
+    // 先完成借出校验，再变更设备状态和借用历史。
     Equipment* item = inventory_.findByAssetTag(assetTag);
     if (item == nullptr)
     {
@@ -87,7 +93,8 @@ Loan LendingService::checkOut(const std::string& assetTag, const std::string& bo
     Loan loan(makeLoanId(), assetTag, borrowerId, today, type->calculateDueDate(today));
     Loan copyForCaller = loan;
 
-    // Make room first, so adding the loan after the item changes cannot fail.
+    // Reserve storage before changing the item so recording the loan needs no allocation.
+    // 先预留空间，设备状态变化后登记借用就无需再分配内存。
     loans_.reserve(loans_.size() + 1);
     item->markCheckedOut();
     static_assert(std::is_nothrow_move_constructible_v<Loan>);
@@ -97,9 +104,14 @@ Loan LendingService::checkOut(const std::string& assetTag, const std::string& bo
     return copyForCaller;
 }
 
-void LendingService::returnItem(const std::string& assetTag, const std::string& loanId,
-                                const ReturnRecord& returnRecord)
+void LendingService::returnItem(
+    const std::string& assetTag,
+    const std::string& loanId,
+    const ReturnRecord& returnRecord
+)
 {
+    // Match the loan ID so retrying an old return cannot close a newer loan for the same item.
+    // 核对借用编号，避免重试旧归还时关闭了同一设备的新借用。
     Loan* openLoan = nullptr;
     for (Loan& loan : loans_)
     {
@@ -120,7 +132,8 @@ void LendingService::returnItem(const std::string& assetTag, const std::string& 
         throw std::runtime_error("No equipment with asset tag " + assetTag);
     }
 
-    // Closes the loan and updates the item together, or changes neither (#41).
+    // Reuse the shared return operation to keep the loan and equipment state in sync.
+    // 复用统一的归还操作，使借用记录与设备状态一起更新。
     processReturn(*openLoan, *item, returnRecord);
 }
 

@@ -41,8 +41,8 @@ const char* statusLabel(EquipmentStatus status)
     return "Unknown";
 }
 
-// Run one name search and print matching equipment from the sample inventory.
-// 执行一次名称搜索，显示示例库存中的匹配设备。
+// Search the same inventory that checkout and availability use.
+// 从借出和可用性查询使用的同一份库存中搜索设备。
 void searchByName(const std::vector<Equipment>& inventory)
 {
     std::cout << "Enter a name keyword (try CaMeRa): ";
@@ -89,7 +89,8 @@ std::string formatDate(const Date& date)
     return dateText.str();
 }
 
-// Read item status and active loans from the same records used for lending.
+// Show item status and open loans from the same records used for lending.
+// 从实际借还记录显示设备状态与尚未归还的借用。
 void viewAvailability(const std::vector<Equipment>& inventory, const LendingService& lending)
 {
     constexpr std::array kStatuses
@@ -161,6 +162,8 @@ bool readLine(const char* prompt, std::string& input)
     return static_cast<bool>(std::getline(std::cin, input));
 }
 
+// Apply the same whitespace handling during registration and checkout.
+// 注册与借出时采用相同的借用人 ID 空白处理规则。
 bool readBorrowerId(const char* prompt, std::string& borrowerId)
 {
     if (!readLine(prompt, borrowerId))
@@ -182,15 +185,18 @@ bool readBorrowerId(const char* prompt, std::string& borrowerId)
     return true;
 }
 
-// Use the same registry for each registration during this CLI session.
+// Register borrowers in the session registry so checkout can use them immediately.
+// 在本次会话的名册中注册借用人，借出时可立即查到该记录。
 void registerBorrower(BorrowerRegistry& registry)
 {
     std::string borrowerId;
     std::string name;
     std::string email;
     std::string typeChoice;
-    if (!readBorrowerId("University ID: ", borrowerId) || !readLine("Name: ", name)
-        || !readLine("Email: ", email) || !readLine("Borrower type (1. Student, 2. Faculty): ", typeChoice))
+    if (!readBorrowerId("University ID: ", borrowerId)
+        || !readLine("Name: ", name)
+        || !readLine("Email: ", email)
+        || !readLine("Borrower type (1. Student, 2. Faculty): ", typeChoice))
     {
         return;
     }
@@ -228,7 +234,8 @@ Date parseDate(const std::string& text)
 void checkOut(LendingService& lending)
 {
     std::string assetTag, borrowerId, date;
-    if (!readLine("Asset tag: ", assetTag) || !readBorrowerId("Borrower ID: ", borrowerId)
+    if (!readLine("Asset tag: ", assetTag)
+        || !readBorrowerId("Borrower ID: ", borrowerId)
         || !readLine("Checkout date (YYYY-MM-DD): ", date))
     {
         return;
@@ -243,11 +250,14 @@ void returnEquipment(LendingService& lending)
 {
     constexpr std::array kConditions
     {
-        ReturnCondition::Good, ReturnCondition::MinorDamage,
-        ReturnCondition::MajorDamage, ReturnCondition::MissingParts
+        ReturnCondition::Good,
+        ReturnCondition::MinorDamage,
+        ReturnCondition::MajorDamage,
+        ReturnCondition::MissingParts
     };
     std::string assetTag, loanId, date, choice;
-    if (!readLine("Asset tag: ", assetTag) || !readLine("Loan ID: ", loanId)
+    if (!readLine("Asset tag: ", assetTag)
+        || !readLine("Loan ID: ", loanId)
         || !readLine("Return date (YYYY-MM-DD): ", date)
         || !readLine("Condition (1. Good, 2. Minor damage, 3. Major damage, 4. Missing parts): ", choice))
     {
@@ -293,8 +303,8 @@ void viewOverdueLoans(const LendingService& lending)
 
 int main()
 {
-    // These four demo records are the inventory for the Milestone 3 search.
-    // M3 搜索使用这四条演示记录作为库存。
+    // Seed the inventory so each demo starts with the same four items.
+    // 用这四条设备记录初始化库存，确保每次演示都从相同数据开始。
     const std::vector<Equipment> sampleItems
     {
         {"CAM-001", "Digital Camera", "Camera", "EOS R50", "DEMO-001"},
@@ -302,7 +312,9 @@ int main()
         {"AUD-001", "USB Microphone", "Audio", "Yeti", "DEMO-003"},
         {"ACC-001", "Tripod", "Accessory", "Compact", "DEMO-004"}
     };
-    // Rehearsal loan periods use synthetic policy values.
+
+    // Use sample loan periods until the team confirms the production policy.
+    // 团队确认正式借用规则前，演示继续使用样例借期。
     EquipmentInventory inventory;
     inventory.addType({"Camera", 7});
     inventory.addType({"Audio", 7});

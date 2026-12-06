@@ -26,6 +26,9 @@ void EquipmentInventory::add(const Equipment& equipment)
     {
         throw std::runtime_error("New equipment must be Available");
     }
+
+    // Keep the original record when the same asset tag is submitted again.
+    // 重复登记同一个资产编号时，保留原有设备记录。
     if (!items_.try_emplace(assetTag, equipment).second)
     {
         throw std::runtime_error("Asset tag " + assetTag + " is already in the inventory");
