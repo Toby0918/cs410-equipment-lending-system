@@ -1,15 +1,16 @@
 # Project 5 Final Engineering Release Draft
 
-**University Equipment Lending System · CS410 Fall 2026 · Status as of December 6, 2026**
+**University Equipment Lending System · CS410 Fall 2026**
 
 | Build | Verified behavior | Evidence |
 | --- | --- | --- |
-| `main` at `6a750ec` | The staff CLI connects borrower registration, inventory, checkout, returns, and overdue reporting. All 101 CTest tests passed on Windows and Ubuntu. | [Merged commit][commit] · [Main Ubuntu CI 101/101][ci] |
+| Demo build `1d1016b` | Includes PRs #51 and #52. All 101 CTest tests passed on Windows and Ubuntu, including borrower registration, inventory availability, and the full checkout and return flow. | [Demo commit][commit] · [Ubuntu CI 101/101][ci] · [Team verification][inferno-verification] |
+| Integration baseline `6a750ec` | All 101 CTest tests passed on Windows and Ubuntu on this earlier integration commit. | [Integration commit][baseline] · [Baseline Ubuntu CI][baseline-ci] |
 | PR #50 at `5956f41` | Inferno verified checkout and returns manually and approved the integration. | [Merged PR #50][integration-pr] |
 
-The integrated build is the baseline for rehearsal and release review. Record the release tag and package once the team completes review.
+Use the M5 tag and source package on GitHub Releases for the final deliverable. The table records the commits used for earlier integration and demo verification. [GitHub Releases][releases]
 
-Milestone 5 is due **December 8**. The final package includes source, automated tests, build and CI configuration, requirements, updated architecture and design, documentation, install and run instructions, release notes, known issues, and technical debt. Fletcher announced final demos on **December 8 or 10**. Each team books one slot and prepares 3–4 slides and a live demo. Everyone should participate, with ten minutes total including questions. The team's slot and the Canvas submission entry are pending confirmation. [CS410 syllabus, p. 9][syllabus] · [Demo announcement][demo-announcement] · [Team schedule][release-checklist]
+Milestone 5 was due **December 8, 2026**. The team booked **December 8, 12:40–12:50 p.m. ET**, in **McCormack M02-0404** for the final demonstration. The release package includes the source, tests, build and CI configuration, requirements, architecture, setup instructions, release notes, known issues, and a backup walkthrough. The team uses GitHub Releases for the M5 deliverable. [CS410 syllabus, p. 9][syllabus] · [Demo announcement][demo-announcement] · [Team slot][demo-slot] · [GitHub Releases][releases]
 
 ## Source, requirements, and architecture
 
@@ -29,12 +30,12 @@ Milestone 5 is due **December 8**. The final package includes source, automated 
 
 ## Install, build, and run
 
-Use a GitHub account with access to the team repository. Obtain the source and open a terminal in its root directory. For the verified integrated build, check out the merged commit shown below. A source build requires CMake 3.20+, a C++17 compiler, and the selected build tool. Test-enabled configuration downloads GoogleTest 1.18.0 if it is uncached. [Repository][repo] · [Build configuration][cmake]
+For the final release, extract the ZIP from GitHub Releases and open a terminal in its `source/` directory. To reproduce the earlier demo build, use the checkout commands below with an account that has repository access. A source build requires CMake 3.20+, a C++17 compiler, and a build tool. A test-enabled configuration downloads GoogleTest 1.18.0 if it is uncached. [GitHub Releases][releases] · [Repository][repo] · [Build configuration][cmake]
 
 ```text
 git clone https://github.com/Toby0918/cs410-equipment-lending-system.git
 cd cs410-equipment-lending-system
-git switch --detach 6a750ec956ee28eded96fac63dedc5a7710ee313
+git switch --detach 1d1016b4e52637994cba37d305d86c5016341e77
 ```
 
 ### Windows PowerShell with Ninja
@@ -63,9 +64,9 @@ ctest --test-dir "$cs410_m5_build" --build-config Debug --output-on-failure --no
 
 For an application-only build, configure a fresh build directory with `-DBUILD_TESTING=OFF` and skip CTest. [README build instructions][readme] · [CI steps][workflow]
 
-## Release notes draft
+## Release notes
 
-The integrated CLI can search and filter the same inventory used for checkout and return. Staff can register a borrower, check out an item, see its loan ID and due date, return it with a recorded condition, and list overdue open loans. Good returns make the item available. Damaged returns require a description and send the item to maintenance. All 101 tests passed on the merged build. [README][readme] · [Main Ubuntu CI][ci] · [PR #50][integration-pr]
+The integrated CLI can search and filter the same inventory used for checkout and return. Staff can register a borrower, check out an item, see its loan ID and due date, return it with a recorded condition, and list overdue open loans. Good returns make the item available. Damaged returns require a description and send the item to maintenance. On demo build `1d1016b`, Windows CTest and Ubuntu CI both passed 101/101, including the due-date boundary, exclusion of returned loans from overdue reports, and rejection of incomplete or duplicate returns. [Demo Ubuntu CI][ci] · [CLI scenario test][flow-tests] · [PR #50][integration-pr]
 
 ## Demonstration
 
@@ -88,45 +89,46 @@ Start the executable from a fresh session. It displays `Sample inventory` and a 
 | Inventory operations and persistence | The CLI starts with four sample items. Adding items is exposed by the inventory API. Staff-facing inventory entry, update and retirement, and storage across restarts remain open. [Inventory #2][issue2] · [Application entry point][main] |
 | Staff access and input | Staff workflows are available directly from the menu. Staff authorization is open. Borrower IDs are trimmed, and staff must enter asset tags and loan IDs exactly as displayed. [Staff authorization #12][issue12] · [PR #50][integration-pr] |
 | Return status and consistency | Good returns move the item to Available. Every non-Good condition moves it to UnderMaintenance. Confirm the production condition mapping, including the Major Damage criterion in #15. Automated tests cover rejected and duplicate returns and preserve the original loan and equipment state. [Equipment implementation][equipment] · [Return #15][issue15] · [CLI scenario test][flow-tests] |
-| Lending policy | The demo uses seven days and a date-only overdue comparison. Confirm production type-specific periods, borrower limits, cutoff and time zone, and how calendar boundaries and days overdue are calculated. [Borrowers #3][issue3] · [Checkout #14][issue14] · [Due dates #20][issue20] |
+| Lending policy | The demo uses seven days and a date-only overdue comparison. Confirm production type-specific periods, borrower limits, cutoff and time zone, and how calendar boundaries and days overdue are calculated. [Borrowers #3][issue3] · [Checkout #14][issue14] · [Overdue cutoff #16][issue16] |
 
-## Before publishing and submitting
+## Release verification
 
-- [ ] Record the release tag and commit, run a fresh build and CTest on that commit, and link the matching CI run. Record the actual test count and which integrated scenarios passed. [CMake CI][workflow]
-- [x] Update the README, architecture summary, release notes, and known issues against the verified integrated build.
-- [ ] Rehearse the demo on the release commit and confirm the team's booked slot and Canvas submission entry. [CS410 syllabus, p. 9][syllabus] · [Demo announcement][demo-announcement]
-- [ ] Ask everyone in #project-5 to review the candidate commit or tag, release draft, and matching CI and test results. Complete peer review before publishing. [Branch and PR rules][review-rule]
-- [ ] Verify that the package points at the release candidate. Classroom Demo v2 is a prerelease for commit `3d28849d7e02519767a5c83a2ccba740a95dfefd`. Publish the M5 package from the verified final candidate. [Classroom Demo v2 prerelease][demo-v2]
+- The team shared demo build `1d1016b` with the release draft and test evidence for review. [Team review request][release-review] · [Independent build and test results][inferno-verification]
+- The GitHub release records the final tag, commit, and CI run. Its ZIP provides a source snapshot and verification logs for that commit. [GitHub Releases][releases] · [Branch and PR rules][review-rule]
 
 [repo]: https://github.com/Toby0918/cs410-equipment-lending-system
-[commit]: https://github.com/Toby0918/cs410-equipment-lending-system/commit/6a750ec956ee28eded96fac63dedc5a7710ee313
-[ci]: https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/47673111185
+[commit]: https://github.com/Toby0918/cs410-equipment-lending-system/commit/1d1016b4e52637994cba37d305d86c5016341e77
+[ci]: https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/47692062112
+[baseline]: https://github.com/Toby0918/cs410-equipment-lending-system/commit/6a750ec956ee28eded96fac63dedc5a7710ee313
+[baseline-ci]: https://github.com/Toby0918/cs410-equipment-lending-system/actions/runs/47673111185
 [syllabus]: https://umassboston.instructure.com/courses/45539/files/5226823?wrap=1
 [demo-announcement]: https://discord.com/channels/1546915666207051836/1546915666840395909/1577913279916023868
-[release-checklist]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/44
-[review-rule]: BRANCH_AND_PR.md#pre-release-review
-[include]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/6a750ec956ee28eded96fac63dedc5a7710ee313/include
-[src]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/6a750ec956ee28eded96fac63dedc5a7710ee313/src
-[tests]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/6a750ec956ee28eded96fac63dedc5a7710ee313/tests
-[cmake]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/CMakeLists.txt
-[workflow]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/.github/workflows/ci.yml
-[readme]: ../README.md
-[architecture]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/docs/Project5_Milestone2_Architecture_Design_2026-10-16.md
-[design-pdf]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/docs/Project5_Milestone2_Architecture_Design_2026-10-16.pdf
-[main]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/src/main.cpp
-[equipment]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/src/Equipment.cpp
-[loan]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/src/Loan.cpp
+[releases]: https://github.com/Toby0918/cs410-equipment-lending-system/releases
+[demo-slot]: https://discord.com/channels/1546915666207051836/1551781938086412308/1579571122519941235
+[release-review]: https://discord.com/channels/1546915666207051836/1551781938086412308/1580644234136920074
+[inferno-verification]: https://discord.com/channels/1546915666207051836/1551781938086412308/1580684139021996093
+[review-rule]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/docs/BRANCH_AND_PR.md#pre-release-review
+[include]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/1d1016b4e52637994cba37d305d86c5016341e77/include
+[src]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/1d1016b4e52637994cba37d305d86c5016341e77/src
+[tests]: https://github.com/Toby0918/cs410-equipment-lending-system/tree/1d1016b4e52637994cba37d305d86c5016341e77/tests
+[cmake]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/CMakeLists.txt
+[workflow]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/.github/workflows/ci.yml
+[readme]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/README.md
+[architecture]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/docs/Project5_Milestone2_Architecture_Design_2026-10-16.md
+[design-pdf]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/docs/Project5_Milestone2_Architecture_Design_2026-10-16.pdf
+[main]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/src/main.cpp
+[equipment]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/src/Equipment.cpp
+[loan]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/src/Loan.cpp
 [issues]: https://github.com/Toby0918/cs410-equipment-lending-system/issues
 [backlog]: https://github.com/users/Toby0918/projects/2
 [issue2]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/2
 [issue3]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/3
 [issue14]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/14
 [issue15]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/15
-[issue20]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/20
-[demo-v2]: https://github.com/Toby0918/cs410-equipment-lending-system/releases/tag/cs410-demo-2026-11-24-v2
+[issue16]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/16
 [return-pr]: https://github.com/Toby0918/cs410-equipment-lending-system/pull/41
 [integration-pr]: https://github.com/Toby0918/cs410-equipment-lending-system/pull/50
-[inventory]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/src/EquipmentInventory.cpp
-[lending-service]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/src/LendingService.cpp
-[flow-tests]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/6a750ec956ee28eded96fac63dedc5a7710ee313/tests/lending_flow_cli.cmake
+[inventory]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/src/EquipmentInventory.cpp
+[lending-service]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/src/LendingService.cpp
+[flow-tests]: https://github.com/Toby0918/cs410-equipment-lending-system/blob/1d1016b4e52637994cba37d305d86c5016341e77/tests/lending_flow_cli.cmake
 [issue12]: https://github.com/Toby0918/cs410-equipment-lending-system/issues/12
